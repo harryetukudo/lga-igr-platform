@@ -1,0 +1,8 @@
+fastapi==0.168.2
+uvicorn==0.54.0
+pydantic==2.13.5
+psycopg[binary]==3.3.10
+psycopg-pool==3.3.4
+cryptography==50.0.1
+qrcode[pil]==8.3.1
+python-multipart==0.0.32
