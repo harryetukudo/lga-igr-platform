@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 
 from ..db import all_, get_conn, one
 from ..security import User, audit, require
-from ..util import err, mul_bp
+from ..util import err, mul_bp, naira
 
 router = APIRouter(prefix="/api/v1/revenue", tags=["revenue setup"])
 
@@ -101,13 +101,13 @@ def compute(conn, item: dict, on: date, *, payer_id: int, asset: dict | None, un
         if not value:
             raise err(422, "no_value", "Asset has no assessed_value_kobo")
         gross = max(rate["min_kobo"], mul_bp(int(value), rate["rate_bp"]))
-        how = f"{rate['rate_bp']/100:.2f}% of assessed value {value} kobo (min {rate['min_kobo']})"
+        how = f"{rate['rate_bp']/100:.2f}% of assessed value {naira(value)} (minimum {naira(rate['min_kobo'])})"
     elif item["basis"] == "per_unit":
         gross = int(round(rate["amount_kobo"] * units))
-        how = f"{rate['amount_kobo']} kobo x {units} units"
+        how = f"{naira(rate['amount_kobo'])} per unit x {units:g} units"
     else:
         gross = rate["amount_kobo"]
-        how = f"flat {rate['amount_kobo']} kobo"
+        how = f"flat rate {naira(rate['amount_kobo'])}"
     if item["frequency"] == "daily" and days > 1:
         gross *= days
         how += f" x {days} days"

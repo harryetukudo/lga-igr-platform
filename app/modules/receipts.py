@@ -19,7 +19,7 @@ from fastapi.responses import HTMLResponse, Response
 from .. import config
 from ..db import Jsonb, get_conn, one, setting
 from ..security import audit
-from ..util import err, naira
+from ..util import CHANNEL_LABELS, err, lagos_time, naira
 
 router = APIRouter()
 _key: Ed25519PrivateKey | None = None
@@ -150,7 +150,8 @@ def verify_page(receipt_no: str, conn=Depends(get_conn)):
     rows = "".join(f"<tr><th>{k}</th><td>{htmlmod.escape(str(v))}</td></tr>" for k, v in [
         ("Receipt", p.get("rn", receipt_no)), ("Payer", p.get("payer", "")), ("For", p.get("item", "")),
         ("Bill ref", p.get("ref", "")), ("Amount", naira(p.get("amt")) if p else ""),
-        ("Channel", p.get("ch", "")), ("Paid", p.get("paid", ""))])
+        ("Paid by", CHANNEL_LABELS.get(p.get("ch", ""), p.get("ch", ""))),
+        ("Paid on", f"{lagos_time(p['paid'])} (Nigerian time)" if p.get("paid") else "")])
     reason = "" if res["valid"] else f"<p>{htmlmod.escape(res['reason'])}</p>"
     html = f"""<!doctype html><html><head><meta name=viewport content="width=device-width,initial-scale=1">
 <title>Receipt check</title><style>body{{font-family:system-ui,sans-serif;max-width:28rem;margin:2rem auto;padding:0 1rem}}

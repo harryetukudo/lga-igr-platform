@@ -1,5 +1,6 @@
 """Small shared helpers: money, references, errors."""
-from datetime import date
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
 from fastapi import HTTPException
 from fastapi.encoders import jsonable_encoder
 
@@ -13,6 +14,31 @@ def naira(kobo: int | None) -> str:
     sign = "-" if kobo < 0 else ""
     kobo = abs(kobo)
     return f"{sign}NGN {kobo // 100:,}.{kobo % 100:02d}"
+
+
+LAGOS = ZoneInfo("Africa/Lagos")
+
+
+def lagos_time(when: "datetime | str | None") -> str:
+    """For people: '19 Dec 2026, 3:00 pm', in Nigerian time whatever the stored offset."""
+    if not when:
+        return ""
+    if isinstance(when, str):
+        when = datetime.fromisoformat(when)
+    t = when.astimezone(LAGOS)
+    return f"{t.day} {t:%b %Y}, {t.hour % 12 or 12}:{t:%M} {'am' if t.hour < 12 else 'pm'}"
+
+
+def lagos_date(when: "datetime | str | None") -> str:
+    if not when:
+        return ""
+    if isinstance(when, str):
+        when = datetime.fromisoformat(when)
+    return when.astimezone(LAGOS).date().isoformat()
+
+
+CHANNEL_LABELS = {"transfer": "Bank transfer", "bank_branch": "Bank branch", "ussd": "USSD", "card": "Card",
+                  "pos": "POS", "direct_debit": "Direct debit"}
 
 
 def mul_bp(amount_kobo: int, bp: int) -> int:

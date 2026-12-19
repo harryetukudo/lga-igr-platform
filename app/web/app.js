@@ -287,11 +287,11 @@ async function viewApprovals(v) {
     try { await api(`/api/v1/approvals/${r.id}/${ok ? "approve" : "reject"}`, { body: { note } }); toast("Done"); go("approvals"); } catch (e) { fail(e); }
   };
   v.append(h("h1", {}, "Approvals"), h("p", { class: "muted" }, "Two-person rule: you can never decide a request you made."),
-    card("Pending", table([{ label: "#", key: "id" }, { label: "Kind", key: "kind" }, { label: "Details", render: r => h("code", {}, JSON.stringify(r.payload)) }, { label: "Reason", key: "reason" },
+    card("Pending", table([{ label: "#", key: "id" }, { label: "Request", key: "summary" }, { label: "Reason", key: "reason" },
       { label: "Requested by", key: "requested_by_name" }, { label: "", render: r => can("approval.decide") && r.requested_by !== S.user.id
         ? h("span", {}, h("button", { onclick: () => decide(r, true) }, "Approve"), " ", h("button", { class: "secondary", onclick: () => decide(r, false) }, "Reject")) : "" }], rows)));
   const done = await api("/api/v1/approvals?status=all");
-  v.append(card("History", table([{ label: "#", key: "id" }, { label: "Kind", key: "kind" }, { label: "Status", key: "status" }, { label: "By", key: "requested_by_name" }, { label: "Decided by", key: "decided_by_name" }, { label: "Note", key: "decision_note" }], done.filter(r => r.status !== "pending"))));
+  v.append(card("History", table([{ label: "#", key: "id" }, { label: "Request", key: "summary" }, { label: "Status", key: "status" }, { label: "By", key: "requested_by_name" }, { label: "Decided by", key: "decided_by_name" }, { label: "Note", key: "decision_note" }], done.filter(r => r.status !== "pending"))));
 }
 
 async function viewEnforcement(v) {

@@ -7,7 +7,7 @@ import psycopg
 import pytest
 
 from app import db
-from app.util import bill_ref_valid, make_bill_ref, mask_name
+from app.util import bill_ref_valid, lagos_date, lagos_time, make_bill_ref, mask_name
 from conftest import TEST_URL, new_daily_bill, new_payer, pay, signed_get, signed_post, uid
 
 
@@ -17,6 +17,14 @@ def test_bill_ref_check_digit():
     assert ref.startswith("LG26-00001234-") and bill_ref_valid(ref)
     typo = ref[:-3] + str((int(ref[-3]) + 1) % 10) + ref[-2:]
     assert not bill_ref_valid(typo)
+
+
+def test_times_shown_in_nigerian_time():
+    # 23:30 UTC is already the next morning in Nigeria: the date people see must follow Lagos.
+    assert lagos_time("2026-12-31T23:30:00+00:00") == "1 Jan 2027, 12:30 am"
+    assert lagos_date("2026-12-31T23:30:00+00:00") == "2027-01-01"
+    assert lagos_time("2026-12-17T10:05:00+01:00") == "17 Dec 2026, 10:05 am"
+    assert lagos_time("2026-12-17T14:00:00+00:00") == "17 Dec 2026, 3:00 pm"
 
 
 def test_mask_name():
@@ -81,6 +89,8 @@ def test_property_bill_percent_of_value_and_min(client, as_):
     b2 = client.post("/api/v1/bills", json={"payer_id": p["id"], "item_code": "TENEMENT", "asset_id": small["id"],
                                             "period_start": "2026-03-15"}, headers=h).json()
     assert b2["amount_kobo"] == 500_000               # minimum applies
+    how = client.get(f"/api/v1/bills/{b2['bill_ref']}", headers=h).json()["calc"]["how"]
+    assert how == "0.50% of assessed value NGN 100,000.00 (minimum NGN 5,000.00)"
     # second bill for the same asset/period is refused
     r = client.post("/api/v1/bills", json={"payer_id": p["id"], "item_code": "TENEMENT", "asset_id": big["id"],
                                            "period_start": "2026-06-01"}, headers=h)
@@ -132,6 +142,7 @@ def test_payment_flow_receipt_and_idempotency(client, as_):
     # receipt verifies online
     page = client.get(f"/verify/{rn}")
     assert page.status_code == 200 and "GENUINE" in page.text
+    assert "17 Dec 2026, 10:00 am (Nigerian time)" in page.text and "Bank transfer" in page.text
     # SMS queued for bill and receipt
     notes = client.get("/api/v1/notifications", headers=as_("auditor")).json()
     assert any(n["kind"] == "receipt" and n["recipient"] == "08031112222" for n in notes)
@@ -219,6 +230,8 @@ def test_reversal_with_approval_invalidates_receipt(client, as_):
     entry = [e for e in client.get(f"/api/v1/bills/{b['bill_ref']}", headers=h).json()["ledger"] if e["entry_type"] == "PAYMENT"][0]
     req = client.post("/api/v1/approvals", json={"kind": "reversal", "payload": {"ledger_entry_id": entry["id"]},
                                                  "reason": "Bank recalled the transfer (chargeback)"}, headers=h).json()
+    summary = next(r for r in client.get("/api/v1/approvals", headers=h).json() if r["id"] == req["id"])["summary"]
+    assert summary == f"Reverse ledger entry #{entry['id']}: payment of NGN 200.00 on bill {b['bill_ref']}"
     assert client.post(f"/api/v1/approvals/{req['id']}/approve", json={"note": "bank letter on file"},
                        headers=as_("supervisor")).status_code == 200
     bill = client.get(f"/api/v1/bills/{b['bill_ref']}", headers=h).json()
@@ -289,6 +302,8 @@ def test_waiver_needs_second_person(client, as_):
                                                   "reason": "more than the balance"}, headers=h).status_code == 422
     req = client.post("/api/v1/approvals", json={"kind": "waiver", "payload": {"bill_ref": b["bill_ref"], "amount_kobo": 5000},
                                                  "reason": "Trader stall closed for flood damage"}, headers=as_("supervisor")).json()
+    pending = client.get("/api/v1/approvals?status=pending", headers=as_("supervisor2")).json()
+    assert next(r for r in pending if r["id"] == req["id"])["summary"] == f"Waive NGN 50.00 on bill {b['bill_ref']}"
     assert client.post(f"/api/v1/approvals/{req['id']}/approve", json={"note": "self approval"}, headers=as_("supervisor")).status_code == 403
     assert client.post(f"/api/v1/approvals/{req['id']}/approve", json={"note": "seen photos"},
                        headers=as_("supervisor2")).status_code == 200

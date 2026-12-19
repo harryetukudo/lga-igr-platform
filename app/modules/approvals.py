@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 
 from ..db import Jsonb, all_, get_conn, one
 from ..security import APPROVAL_KINDS, User, audit, client_ip, require
-from ..util import err
+from ..util import err, naira
 from . import ledger, revenue
 
 router = APIRouter(prefix="/api/v1/approvals", tags=["controls: approvals"])
@@ -118,12 +118,43 @@ def create(body: ApprovalIn, request: Request, conn=Depends(get_conn), user: Use
     return request_approval(conn, user, body.kind, body.payload, body.reason, client_ip(request))
 
 
+def describe(conn, kind: str, p: dict) -> str:
+    """One line a supervisor can read before deciding, e.g. 'Waive NGN 500.00 on bill LG26-...'."""
+    if kind == "waiver":
+        return f"Waive {naira(p.get('amount_kobo'))} on bill {p.get('bill_ref')}"
+    if kind == "reversal":
+        e = one(conn, """SELECT e.entry_type, e.amount_kobo, b.bill_ref FROM ledger_entries e
+                         LEFT JOIN bills b ON b.id=e.bill_id WHERE e.id=%s""", (p.get("ledger_entry_id"),))
+        if not e:
+            return f"Reverse ledger entry #{p.get('ledger_entry_id')}"
+        on = f" on bill {e['bill_ref']}" if e["bill_ref"] else ""
+        return f"Reverse ledger entry #{p.get('ledger_entry_id')}: {e['entry_type'].lower()} of {naira(abs(e['amount_kobo']))}{on}"
+    if kind == "allocation":
+        pa = one(conn, """SELECT p.provider_ref, a.unapplied_kobo FROM payments p
+                          JOIN payment_allocation a ON a.id=p.id WHERE p.id=%s""", (p.get("payment_id"),))
+        what = f"{naira(pa['unapplied_kobo'])} from payment {pa['provider_ref']}" if pa else f"payment #{p.get('payment_id')}"
+        return f"Allocate {what} to bill {p.get('bill_ref')}"
+    if kind == "rate":
+        amount = (f"{p['rate_bp'] / 100:.2f}% of value" if p.get("rate_bp") is not None
+                  else naira(p.get("amount_kobo")))
+        return f"New rate for {p.get('item_code')}: {amount}, from {p.get('valid_from')} ({p.get('legal_reference')})"
+    if kind == "exemption":
+        whom = f"payer #{p['payer_id']}" if p.get("payer_id") else f"asset #{p.get('asset_id')}"
+        return f"Exempt {whom} from {int(p.get('percent_bp', 0)) / 100:g}% of {p.get('item_code')}, from {p.get('valid_from')}"
+    if kind == "payer_merge":
+        return f"Merge payer #{p.get('from_payer_id')} into payer #{p.get('into_payer_id')}"
+    return kind
+
+
 @router.get("")
 def list_requests(status: str = "pending", conn=Depends(get_conn), _: User = Depends(require("report.read"))):
-    return all_(conn, """SELECT a.*, ru.full_name AS requested_by_name, du.full_name AS decided_by_name
+    rows = all_(conn, """SELECT a.*, ru.full_name AS requested_by_name, du.full_name AS decided_by_name
                          FROM approval_requests a JOIN users ru ON ru.id=a.requested_by
                          LEFT JOIN users du ON du.id=a.decided_by
                          WHERE (%s='all' OR a.status=%s) ORDER BY a.id DESC LIMIT 200""", (status, status))
+    for r in rows:
+        r["summary"] = describe(conn, r["kind"], r["payload"])
+    return rows
 
 
 def _load_for_decision(conn, approval_id: int, user: User) -> dict:

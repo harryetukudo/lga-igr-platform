@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 
 from .. import config
 from ..db import get_conn, one, setting
-from ..util import err, mask_name, naira
+from ..util import err, lagos_date, mask_name, naira
 from . import enforcement, receipts
 from .billing import bill_view
 from .payers import norm_phone
@@ -80,7 +80,7 @@ def ussd(token: str, sessionId: str = Form(""), phoneNumber: str = Form(""), tex
         res = receipts.check_receipt(conn, parts[1].strip().upper())
         if res["valid"]:
             p = res["payload"]
-            return f"END GENUINE\n{p['rn']}\n{p['item']}\n{naira(p['amt'])}\n{p['paid'][:10]}"
+            return f"END GENUINE\n{p['rn']}\n{p['item']}\n{naira(p['amt'])}\n{lagos_date(p['paid'])}"
         return f"END NOT VALID. {res['reason']}"
     if choice == "3":
         try:
