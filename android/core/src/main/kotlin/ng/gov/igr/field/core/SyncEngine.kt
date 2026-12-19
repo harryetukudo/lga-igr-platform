@@ -39,10 +39,8 @@ class SyncEngine(
             val toSend = mutableListOf<QueuedEvent>()
             for (e in batch) {
                 tried += e.clientUuid
-                val deadDep = e.dependsOn().firstOrNull { store.status(it) == EventStatus.REJECTED }
-                if (deadDep != null) {
-                    store.markRejected(e.clientUuid, ApiErrorDetail("dependency_rejected",
-                        "The registration this depends on was rejected. Fix that first, then capture this again."))
+                if (hasRejectedDependency(e)) {
+                    store.markRejected(e.clientUuid, DEPENDENCY_REJECTED)
                     rejected++
                 } else {
                     toSend += e
@@ -66,6 +64,9 @@ class SyncEngine(
                 when {
                     r == null -> store.markRetry(e.clientUuid, null)
                     r.status == "applied" || r.status == "already_applied" -> { store.markSynced(e.clientUuid, r.result); applied++ }
+                    // Results are handled in capture order, so a registration rejected in this same
+                    // batch is already marked: tell the agent now rather than at the next sync.
+                    r.error?.code == "unresolved" && hasRejectedDependency(e) -> { store.markRejected(e.clientUuid, DEPENDENCY_REJECTED); rejected++ }
                     r.error?.code == "unresolved" -> store.markRetry(e.clientUuid, r.error)
                     else -> { store.markRejected(e.clientUuid, r.error ?: ApiErrorDetail()); rejected++ }
                 }
@@ -73,5 +74,12 @@ class SyncEngine(
         }
         val waiting = store.pending(Int.MAX_VALUE).size
         return Outcome.Done(applied, rejected, waiting)
+    }
+
+    private suspend fun hasRejectedDependency(e: QueuedEvent) = e.dependsOn().any { store.status(it) == EventStatus.REJECTED }
+
+    private companion object {
+        val DEPENDENCY_REJECTED = ApiErrorDetail("dependency_rejected",
+            "The registration this depends on was rejected. Fix that first, then capture this again.")
     }
 }

@@ -88,11 +88,25 @@ no longer upload, and the agent is signed out everywhere.
 
 ## Status
 
-`core` builds, and its 28 unit tests pass. They include signature vectors produced by the
-server's own signing code (`scripts/make_receipt_vectors.py`), so the app and the server are
-proven to agree on the receipt format. The `app` module is written but **has not been compiled
-yet**: the build environment couldn't reach Google's Maven repository. The Android library
-versions in `gradle/libs.versions.toml` are marked TO-CONFIRM until then.
+Both modules build: a debug APK, and a minified, R8-shrunk release APK. Android lint reports no
+errors. Tests:
+
+- **`core`: 29 JVM tests.** They include signature vectors produced by the server's own signing
+  code (`scripts/make_receipt_vectors.py`), so the app and the server agree on the
+  receipt format.
+- **`app`: 5 Robolectric tests.** They run the real Room database with the real sync engine
+  against a server scripted to answer like `app/modules/field.py`: ordering, results copied into
+  the agent's records, rejections, offline retries, search and the purge rules.
+
+```bash
+./gradlew :core:test :app:testDebugUnitTest
+```
+
+**Not yet tested:** the app on a real phone or emulator. Next, in a pilot: camera scanning,
+GPS, background sync under battery saver, and sign-in against a staging server.
+
+Versions: OkHttp stays on 5.4.x, because 5.5+ needs compile SDK 37, and that needs Android Gradle
+Plugin 9 and Gradle 9. Upgrade all three together.
 
 Not built yet: local database encryption, Hausa/Yoruba/Igbo translations, printing to Bluetooth
 receipt printers, and instrumented UI tests.

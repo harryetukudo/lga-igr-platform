@@ -45,7 +45,7 @@ private fun AssetForm(vm: AppViewModel, payer: PayerEntity, onChangePayer: () ->
     var type by remember { mutableStateOf("shop") }
     var identifier by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
-    var value by remember { mutableStateOf("") }
+    var assessedValue by remember { mutableStateOf("") }
     var units by remember { mutableStateOf("") }
     var fix by remember { mutableStateOf<LocationFix.Fix?>(null) }
     var locating by remember { mutableStateOf(false) }
@@ -72,7 +72,7 @@ private fun AssetForm(vm: AppViewModel, payer: PayerEntity, onChangePayer: () ->
     Field(when (type) { "vehicle" -> "Plate number"; "property" -> "Property ID / house number"; else -> "Shop / stall number" },
         identifier, { identifier = it })
     Field("Description", description, { description = it }, singleLine = false)
-    if (type == "property") Field("Assessed value (₦), if known", value, { value = it }, keyboard = KeyboardType.Decimal)
+    if (type == "property") Field("Assessed value (₦), if known", assessedValue, { assessedValue = it }, keyboard = KeyboardType.Decimal)
     if (type == "signage") Field("Size (square metres)", units, { units = it }, keyboard = KeyboardType.Decimal)
     Choice("Market / area", locations, location, { it.name }) { location = it }
     OutlinedButton(onClick = {
@@ -84,7 +84,7 @@ private fun AssetForm(vm: AppViewModel, payer: PayerEntity, onChangePayer: () ->
     if (fix != null && fix!!.accuracyM > 50) Muted("Accuracy is poor. Move to open sky and retake if you can.")
     BigButton("Save", enabled = !vm.busy && identifier.isNotBlank()) {
         vm.act {
-            val valueKobo = value.trim().takeIf { it.isNotEmpty() }?.let { BigDecimal(it.replace(",", "")).movePointRight(2).toLong() }
+            val valueKobo = assessedValue.trim().takeIf { it.isNotEmpty() }?.let { BigDecimal(it.replace(",", "")).movePointRight(2).toLong() }
             val a = vm.repo.registerAsset(payer, type, identifier, description.ifBlank { null }, valueKobo,
                 units.trim().toDoubleOrNull(), location?.id ?: payer.locationId, fix?.lat, fix?.lng)
             vm.captured()

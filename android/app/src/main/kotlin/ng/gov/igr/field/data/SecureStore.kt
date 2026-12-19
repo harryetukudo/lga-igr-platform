@@ -4,6 +4,7 @@ import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
+import androidx.core.content.edit
 import ng.gov.igr.field.core.DeviceCode
 import java.security.KeyStore
 import javax.crypto.Cipher
@@ -21,11 +22,11 @@ class SecureStore(context: Context) {
 
     /** Made once per installation; the supervisor registers it to the agent in the portal. */
     val deviceCode: String
-        get() = prefs.getString(KEY_DEVICE, null) ?: DeviceCode.generate().also { prefs.edit().putString(KEY_DEVICE, it).apply() }
+        get() = prefs.getString(KEY_DEVICE, null) ?: DeviceCode.generate().also { prefs.edit { putString(KEY_DEVICE, it) } }
 
     var token: String?
         get() = prefs.getString(KEY_TOKEN, null)?.let { runCatching { decrypt(it) }.getOrNull() }
-        set(v) { prefs.edit().apply { if (v == null) remove(KEY_TOKEN) else putString(KEY_TOKEN, encrypt(v)) }.apply() }
+        set(v) { prefs.edit { if (v == null) remove(KEY_TOKEN) else putString(KEY_TOKEN, encrypt(v)) } }
 
     data class Agent(val id: Long, val username: String, val fullName: String, val locationId: Long?)
 
@@ -34,11 +35,11 @@ class SecureStore(context: Context) {
             prefs.getLong("agent_id", 0), prefs.getString("agent_username", "")!!,
             prefs.getString("agent_name", "")!!, prefs.getLong("agent_location", -1).takeIf { it >= 0 })
         set(a) {
-            prefs.edit().apply {
+            prefs.edit {
                 if (a == null) listOf("agent_id", "agent_username", "agent_name", "agent_location").forEach(::remove)
                 else putLong("agent_id", a.id).putString("agent_username", a.username).putString("agent_name", a.fullName)
                     .putLong("agent_location", a.locationId ?: -1)
-            }.apply()
+            }
         }
 
     private fun key(): SecretKey {

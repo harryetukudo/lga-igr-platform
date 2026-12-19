@@ -7,6 +7,7 @@ pluginManagement {
                 includeGroupAndSubgroups("androidx")
                 includeGroupAndSubgroups("com.google.android")
                 includeGroupAndSubgroups("com.google.mlkit")
+                includeGroupAndSubgroups("com.google.firebase")
                 includeGroupAndSubgroups("com.google.testing.platform")
             }
         }
@@ -24,6 +25,7 @@ dependencyResolutionManagement {
                 includeGroupAndSubgroups("androidx")
                 includeGroupAndSubgroups("com.google.android")
                 includeGroupAndSubgroups("com.google.mlkit")
+                includeGroupAndSubgroups("com.google.firebase")
                 includeGroupAndSubgroups("com.google.testing.platform")
             }
         }

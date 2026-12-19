@@ -1,9 +1,9 @@
 plugins {
-    alias(libs.plugins.android.application)
+    id("com.android.application")              // on the root build classpath (see ../build.gradle.kts)
     id("org.jetbrains.kotlin.android")          // version comes from the root build (same Kotlin artifact)
     id("org.jetbrains.kotlin.plugin.compose")
     id("org.jetbrains.kotlin.plugin.serialization")
-    alias(libs.plugins.ksp)
+    id("com.google.devtools.ksp")
 }
 
 // Server address baked into each build. Override per deployment:
@@ -36,6 +36,9 @@ android {
             buildConfigField("String", "SERVER_URL", "\"$releaseServer\"")
             require(releaseServer.startsWith("https://")) { "igr.serverUrl must be https" }
         }
+    }
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
     }
     buildFeatures {
         compose = true
@@ -81,4 +84,10 @@ dependencies {
     implementation(libs.camerax.lifecycle)
     implementation(libs.camerax.view)
     implementation(libs.mlkit.barcode)      // bundled model: scanning works offline, no Play download
+
+    // JVM tests of the real Room database and sync wiring (Robolectric; no emulator needed)
+    testImplementation(libs.junit4)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
+    testImplementation(libs.coroutines.test)
 }

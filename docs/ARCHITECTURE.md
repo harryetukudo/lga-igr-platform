@@ -83,9 +83,10 @@ Agents are never handed cash, and the system has nowhere to record it.
 
 ## What is not built yet
 
-* **Android app: build check and extras.** The app in `android/` is written and its core logic is
-  tested, but the Android UI module has not been compiled yet (see `android/README.md`). It does not
-  yet encrypt its local database, offer local-language translations, or print to Bluetooth printers.
+* **Android app: device testing and extras.** The app in `android/` builds and its logic and local
+  database are tested on the JVM, but it hasn't yet been tried on a phone (see `android/README.md`).
+  It doesn't yet encrypt its local database, offer local-language translations, or print to
+  Bluetooth printers.
 * **Real gateway adapters.** SMS sending (`scripts/sms.py`) and each bank's or PSP's own format
   would be adapters in front of the generic signed API. Each provider onboarding is a small job.
 * **Tax ID validation against the issuing authority** (JTB/NRS). Today the system checks format

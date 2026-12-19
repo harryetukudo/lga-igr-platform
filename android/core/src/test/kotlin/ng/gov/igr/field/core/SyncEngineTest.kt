@@ -93,19 +93,31 @@ class SyncEngineTest {
     }
 
     @Test
-    fun `bill whose payer was rejected is rejected locally, not retried forever`() = runTest {
+    fun `bill whose payer is rejected in the same batch is rejected in the same run`() = runTest {
         val store = MemoryStore(); val api = FakeServer().apply { rejectNames += "Dup Person" }
         val p = factory().registerPayer("individual", "Dup Person")
         val b = factory().issueBill(PayerRef.Local(p.clientUuid), item)
         store.add(p, b)
-        SyncEngine(api, store, "D").run()
-        // first run: payer rejected; bill came back unresolved in the same batch and stays pending
-        assertEquals(EventStatus.REJECTED, store.events[p.clientUuid]!!.status)
-        assertEquals(EventStatus.PENDING, store.events[b.clientUuid]!!.status)
         val out = SyncEngine(api, store, "D").run()
+        assertEquals(EventStatus.REJECTED, store.events[p.clientUuid]!!.status)
         assertEquals(EventStatus.REJECTED, store.events[b.clientUuid]!!.status)
         assertEquals("dependency_rejected", store.events[b.clientUuid]!!.error!!.code)
+        assertEquals(SyncEngine.Outcome.Done(0, 2, 0), out)
+    }
+
+    @Test
+    fun `bill captured after its payer was rejected is rejected without being sent`() = runTest {
+        val store = MemoryStore(); val api = FakeServer().apply { rejectNames += "Dup Person" }
+        val p = factory().registerPayer("individual", "Dup Person")
+        store.add(p)
+        SyncEngine(api, store, "D").run()
+        val b = factory().issueBill(PayerRef.Local(p.clientUuid), item)
+        store.add(b)
+        val callsBefore = api.calls
+        val out = SyncEngine(api, store, "D").run()
         assertEquals(SyncEngine.Outcome.Done(0, 1, 0), out)
+        assertEquals("dependency_rejected", store.events[b.clientUuid]!!.error!!.code)
+        assertEquals(callsBefore, api.calls)
     }
 
     @Test
