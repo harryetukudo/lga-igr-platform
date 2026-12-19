@@ -380,7 +380,11 @@ async function viewUsers(v) {
 }
 
 // ------------------------------------------------------------------ shell
-function go(view, arg) { location.hash = arg != null ? `${view}/${encodeURIComponent(arg)}` : view; }
+function go(view, arg) {
+  const hash = "#" + (arg != null ? `${view}/${encodeURIComponent(arg)}` : view);
+  if (location.hash === hash) route();   // same page: no hashchange event fires, so re-render it here
+  else location.hash = hash;
+}
 async function route() {
   const [name, arg] = location.hash.slice(1).split("/");
   const allowed = Object.keys(VIEWS).filter(k => can(VIEWS[k].perm));
