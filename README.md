@@ -26,7 +26,8 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design and
 | Citizen self-service | Bill lookup, objections, and a USSD menu | `app/modules/selfservice.py` |
 | Dashboards | Billed vs collected, collection rate, by head, channel and location, suspense, unsettled, agent activity, baseline comparison | `app/modules/reports.py` |
 | Controls | Roles, maker-checker approvals, append-only hash-chained ledger and audit log | `app/security.py`, `app/modules/approvals.py`, `db/001_schema.sql` |
-| Staff web portal | Single-page app over the API | `app/web/` |
+| Staff web portal | Single-page app over the API, including field device management | `app/web/` |
+| Android field app | Offline capture of traders, assets, tickets and inspections; offline QR receipt checks; background sync | `android/` |
 
 ## Run it
 
@@ -66,7 +67,7 @@ python -m pytest -q
 ```
 
 The tests need a PostgreSQL server. They drop and recreate a database called `igr_test`. Point
-`IGR_TEST_ADMIN_URL` and `IGR_TEST_DATABASE_URL` at your server if it isn't local. The 31 tests
+`IGR_TEST_ADMIN_URL` and `IGR_TEST_DATABASE_URL` at your server if it isn't local. The 33 tests
 cover the full flow and the controls: tampering with the ledger by direct SQL is refused or
 detected, a webhook replay never pays twice, a forged receipt fails, the same person can never
 approve their own request, and so on.
@@ -76,4 +77,5 @@ approve their own request, and so on.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): design, data model and controls
 - [docs/INTEGRATION.md](docs/INTEGRATION.md): API contract for banks, payment providers, USSD aggregators and the field app
 - [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md): production setup, security hardening, backups and disaster recovery, NDPA
+- [android/README.md](android/README.md): the Android field app
 - [docs/ROLLOUT.md](docs/ROLLOUT.md): pilot plan, risks, and the regulatory checks to do with the client

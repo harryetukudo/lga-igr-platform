@@ -80,7 +80,9 @@ Restrict the source IPs at the proxy as well as using the token.
 
 ## Field app
 
-1. An admin or supervisor registers the device to an agent: `POST /api/v1/field/devices`.
+1. An admin or supervisor registers the device to an agent: `POST /api/v1/field/devices` (or the
+   portal's **Field devices** page). `GET /api/v1/field/devices` lists phones with their last sync;
+   `POST /api/v1/field/devices/{id}/deactivate` blocks a lost phone and signs its agent out.
 2. The app logs in (`POST /api/v1/auth/login`) and caches `GET /api/v1/field/bootstrap`.
 3. Offline events are uploaded with `POST /api/v1/field/sync`:
 
@@ -93,4 +95,8 @@ Restrict the source IPs at the proxy as well as using the token.
 
 Each event returns `applied`, `already_applied` (safe to drop locally) or `rejected` with an
 error the agent can act on. Possible duplicate payers found during sync are accepted and
-reported back, so the office can review them later.
+reported back, so the office can review them later. An `unresolved` error means the event refers
+to something not yet synced: send it again later. A 403 with code `device` means the phone is not
+registered or was deactivated.
+
+The reference client is the Android app in [`android/`](../android/README.md).

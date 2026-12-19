@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.IgrField" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">#0B5D3B</item>
+        <item name="android:windowBackground">#FFF7F8F6</item>
+    </style>
+</resources>

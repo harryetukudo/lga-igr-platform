@@ -122,6 +122,7 @@ const VIEWS = {
   enforcement: { label: "Enforcement", perm: "payer.read", render: viewEnforcement },
   revenue: { label: "Revenue setup", perm: "revenue.read", render: viewRevenue },
   audit: { label: "Audit", perm: "audit.read", render: viewAudit },
+  devices: { label: "Field devices", perm: "device.admin", render: viewDevices },
   users: { label: "Users & clients", perm: "user.admin", render: viewUsers },
 };
 
@@ -343,6 +344,26 @@ async function viewAudit(v) {
   const rows = await api("/api/v1/audit?limit=200");
   v.append(card("Latest activity", table([{ label: "#", key: "id" }, { label: "When", render: r => r.ts.slice(0, 19).replace("T", " ") }, { label: "Who", key: "actor" }, { label: "Action", key: "action" },
     { label: "Entity", render: r => r.entity ? `${r.entity} ${r.entity_id ?? ""}` : "—" }, { label: "Details", render: r => h("code", {}, JSON.stringify(r.details).slice(0, 120)) }], rows)));
+}
+
+async function viewDevices(v) {
+  const { devices, agents } = await api("/api/v1/field/devices");
+  const ago = t => { if (!t) return "never"; const m = Math.round((Date.now() - new Date(t)) / 60000); return m < 60 ? `${m} min ago` : m < 2880 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`; };
+  v.append(h("h1", {}, "Field devices"),
+    h("p", { class: "muted" }, "Each agent's phone shows its own device code on the sign-in screen. Register it here before the agent's first sync. Deactivate a lost or stolen phone at once: it can no longer upload, and the agent is signed out everywhere."),
+    card("Register a phone", form([
+      { name: "user_id", label: "Field agent", type: "select", options: agents.map(a => [a.id, `${a.full_name} (${a.username})`]) },
+      { name: "device_code", label: "Device code shown on the phone", placeholder: "DEV-XXXX-XXXX", required: true }], "Register", async d => {
+        await api("/api/v1/field/devices", { body: { user_id: Number(d.user_id), device_code: d.device_code.trim().toUpperCase() } });
+        toast("Phone registered"); go("devices");
+      })),
+    card("Phones", table([{ label: "Device", render: r => h("code", {}, r.device_code) }, { label: "Agent", render: r => `${r.full_name} (${r.username})` },
+      { label: "Status", render: r => r.active ? badge("active", "good") : badge("deactivated", "bad") },
+      { label: "Last sync", render: r => ago(r.last_sync) }, { label: "Events", key: "events_synced", num: true },
+      { label: "", render: r => r.active ? h("button", { class: "link", onclick: async () => {
+        if (!confirm(`Deactivate ${r.device_code}? Anything captured on it but not yet synced will be lost.`)) return;
+        try { await api(`/api/v1/field/devices/${r.id}/deactivate`, { body: {} }); toast("Phone deactivated"); go("devices"); } catch (e) { fail(e); } } }, "Deactivate") : "" }],
+      devices)));
 }
 
 async function viewUsers(v) {

@@ -493,3 +493,26 @@ def test_concurrent_payments_never_overpay_a_bill(client, as_):
     assert sorted(r["status"] for r in results) == ["applied", "suspense"]
     bill = client.get(f"/api/v1/bills/{b['bill_ref']}", headers=h).json()
     assert bill["balance_kobo"] == 0 and bill["paid_kobo"] == 20000
+
+
+def test_device_registration_and_lost_phone(client, as_):
+    from conftest import uid
+    lst = client.get("/api/v1/field/devices", headers=as_("supervisor")).json()
+    agent = next(a for a in lst["agents"] if a["username"] == "agent")
+    code = "DEV-" + uid()[:4].upper().replace("0", "A") + "-NEW1"
+    assert client.post("/api/v1/field/devices", json={"device_code": code, "user_id": agent["id"]},
+                       headers=as_("officer")).status_code == 403          # officers cannot issue phones
+    assert client.post("/api/v1/field/devices", json={"device_code": "bad code!", "user_id": agent["id"]},
+                       headers=as_("supervisor")).status_code == 422
+    d = client.post("/api/v1/field/devices", json={"device_code": code, "user_id": agent["id"]}, headers=as_("supervisor")).json()
+    h = as_("agent")
+    assert client.post("/api/v1/field/sync", json={"device_code": code, "events": []}, headers=h).status_code == 200
+    assert client.post(f"/api/v1/field/devices/{d['id']}/deactivate", json={}, headers=as_("supervisor")).status_code == 200
+    # the agent is signed out everywhere, and the lost phone can no longer upload
+    assert client.post("/api/v1/field/sync", json={"device_code": code, "events": []}, headers=h).status_code == 401
+    import conftest
+    conftest._tokens.pop("agent", None)
+    r = client.post("/api/v1/field/sync", json={"device_code": code, "events": []}, headers=as_("agent"))
+    assert r.status_code == 403 and r.json()["detail"]["code"] == "device"
+    rows = client.get("/api/v1/field/devices", headers=as_("supervisor")).json()["devices"]
+    assert next(x for x in rows if x["device_code"] == code)["active"] is False

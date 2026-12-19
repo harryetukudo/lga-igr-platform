@@ -28,7 +28,7 @@ router = APIRouter(prefix="/api/v1/field", tags=["field app"])
 
 
 class DeviceIn(BaseModel):
-    device_code: str = Field(min_length=4, max_length=64)
+    device_code: str = Field(min_length=4, max_length=64, pattern=r"^[A-Z0-9-]+$")
     user_id: int
 
 
@@ -43,6 +43,30 @@ def register_device(body: DeviceIn, request: Request, conn=Depends(get_conn), us
         raise err(409, "duplicate", "Device already registered")
     audit(conn, user, "device.register", "device", row["id"], body.model_dump(), client_ip(request))
     return row
+
+
+@router.get("/devices")
+def list_devices(conn=Depends(get_conn), _: User = Depends(require("device.admin"))):
+    """Phones issued to agents, when each last synced, and the agents a phone can be issued to."""
+    devices = all_(conn, """SELECT d.id, d.device_code, d.active, d.registered_at, u.id AS user_id, u.username,
+                            u.full_name, (SELECT max(received_at) FROM sync_events e WHERE e.device_id=d.id) AS last_sync,
+                            (SELECT count(*) FROM sync_events e WHERE e.device_id=d.id) AS events_synced
+                            FROM devices d JOIN users u ON u.id=d.user_id ORDER BY d.active DESC, d.id DESC""")
+    agents = all_(conn, "SELECT id, username, full_name FROM users WHERE role='field_agent' AND active ORDER BY full_name")
+    return {"devices": devices, "agents": agents}
+
+
+@router.post("/devices/{device_id}/deactivate")
+def deactivate_device(device_id: int, request: Request, conn=Depends(get_conn), user: User = Depends(require("device.admin"))):
+    """For a lost, stolen or replaced phone: refuse its uploads and sign its agent out everywhere.
+    Events it captured but never uploaded are lost with the phone, so ask the agent to sync first
+    when the phone is simply being replaced."""
+    d = one(conn, "UPDATE devices SET active=false WHERE id=%s AND active RETURNING *", (device_id,))
+    if not d:
+        raise err(404, "not_found", "No active device with that id")
+    conn.execute("DELETE FROM sessions WHERE user_id=%s", (d["user_id"],))
+    audit(conn, user, "device.deactivate", "device", device_id, {"device_code": d["device_code"]}, client_ip(request))
+    return {"ok": True}
 
 
 @router.get("/bootstrap")

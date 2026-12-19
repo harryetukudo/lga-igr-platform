@@ -73,7 +73,7 @@ few million transactions a year sit comfortably on one well-run PostgreSQL serve
 
 ## Offline field operations
 
-The field app (not built yet; its API is) caches items, rates, locations and the receipt public
+The field app (`android/`) caches items, rates, locations and the receipt public
 key. It captures registrations, bills and inspections offline, each with a UUID. Sync is
 idempotent and applies events in capture order. A trader can pay before the bill syncs by
 quoting their **payer number**: the payment goes to their oldest unpaid bills. Inspectors verify
@@ -83,7 +83,9 @@ Agents are never handed cash, and the system has nowhere to record it.
 
 ## What is not built yet
 
-* **The Android app.** The sync API, offline QR verification format and bootstrap are ready.
+* **Android app: build check and extras.** The app in `android/` is written and its core logic is
+  tested, but the Android UI module has not been compiled yet (see `android/README.md`). It does not
+  yet encrypt its local database, offer local-language translations, or print to Bluetooth printers.
 * **Real gateway adapters.** SMS sending (`scripts/sms.py`) and each bank's or PSP's own format
   would be adapters in front of the generic signed API. Each provider onboarding is a small job.
 * **Tax ID validation against the issuing authority** (JTB/NRS). Today the system checks format

@@ -1,0 +1,58 @@
+{
+  "public_key": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg",
+  "cases": [
+    {
+      "name": "genuine",
+      "qr": "IGR1.eyJhbXQiOjIwMDAwLCJjaCI6InBvcyIsIml0ZW0iOiJNYXJrZXQgZGFpbHkgdGlja2V0IiwibGdhIjoiRGVtbyBMb2NhbCBHb3Zlcm5tZW50IiwicGFpZCI6IjIwMjYtMTItMTdUMTA6MTU6MDArMDE6MDAiLCJwYXllciI6IuG7jGzDoSBBZMOpYsOheeG7jcyAICYgU29ucyIsInBubyI6IlAwMDAwMDQyIiwicmVmIjoiTEcyNi0wMDAwMDA0Mi03Iiwicm4iOiJSQzI2MDAwMDAwOTEzIiwidHhuIjoiVFhOMDAwMDAwNDIiLCJ2IjoxfQ.z2ro95QmnSqAA8PNTzFNG4v9E86_PsWMVuNW9FRA60UWxgp9T4zf5mP6gAfpGbZJnpNLsuFqMseCb0V9WYVgCw",
+      "expect": "genuine",
+      "payload": {
+        "v": 1,
+        "rn": "RC26000000913",
+        "lga": "Demo Local Government",
+        "ref": "LG26-00000042-7",
+        "item": "Market daily ticket",
+        "payer": "Ọlá Adébáyọ̀ & Sons",
+        "pno": "P0000042",
+        "amt": 20000,
+        "ch": "pos",
+        "txn": "TXN00000042",
+        "paid": "2026-12-17T10:15:00+01:00"
+      }
+    },
+    {
+      "name": "genuine_no_bill_ref",
+      "qr": "IGR1.eyJhbXQiOjIwMDAwLCJjaCI6InBvcyIsIml0ZW0iOiJQYXltZW50IG9uIGFjY291bnQiLCJsZ2EiOiJEZW1vIExvY2FsIEdvdmVybm1lbnQiLCJwYWlkIjoiMjAyNi0xMi0xN1QxMDoxNTowMCswMTowMCIsInBheWVyIjoi4buMbMOhIEFkw6liw6F54buNzIAgJiBTb25zIiwicG5vIjoiUDAwMDAwNDIiLCJyZWYiOm51bGwsInJuIjoiUkMyNjAwMDAwMDkxNCIsInR4biI6IlRYTjAwMDAwMDQyIiwidiI6MX0.GzsaKZ4AQey9jQ2Tj3J_IGvqjCoowAos6RomfYIV8xqI0V9p4ql5VicHniVU9o8Relnu4-CQvBb1TXI_7DlNDg",
+      "expect": "genuine"
+    },
+    {
+      "name": "amount_changed",
+      "qr": "IGR1.eyJhbXQiOjIwMDAwMCwiY2giOiJwb3MiLCJpdGVtIjoiTWFya2V0IGRhaWx5IHRpY2tldCIsImxnYSI6IkRlbW8gTG9jYWwgR292ZXJubWVudCIsInBhaWQiOiIyMDI2LTEyLTE3VDEwOjE1OjAwKzAxOjAwIiwicGF5ZXIiOiLhu4xsw6EgQWTDqWLDoXnhu43MgCAmIFNvbnMiLCJwbm8iOiJQMDAwMDA0MiIsInJlZiI6IkxHMjYtMDAwMDAwNDItNyIsInJuIjoiUkMyNjAwMDAwMDkxMyIsInR4biI6IlRYTjAwMDAwMDQyIiwidiI6MX0.z2ro95QmnSqAA8PNTzFNG4v9E86_PsWMVuNW9FRA60UWxgp9T4zf5mP6gAfpGbZJnpNLsuFqMseCb0V9WYVgCw",
+      "expect": "forged"
+    },
+    {
+      "name": "signed_by_other_key",
+      "qr": "IGR1.eyJhbXQiOjIwMDAwLCJjaCI6InBvcyIsIml0ZW0iOiJNYXJrZXQgZGFpbHkgdGlja2V0IiwibGdhIjoiRGVtbyBMb2NhbCBHb3Zlcm5tZW50IiwicGFpZCI6IjIwMjYtMTItMTdUMTA6MTU6MDArMDE6MDAiLCJwYXllciI6IuG7jGzDoSBBZMOpYsOheeG7jcyAICYgU29ucyIsInBubyI6IlAwMDAwMDQyIiwicmVmIjoiTEcyNi0wMDAwMDA0Mi03Iiwicm4iOiJSQzI2MDAwMDAwOTEzIiwidHhuIjoiVFhOMDAwMDAwNDIiLCJ2IjoxfQ.ml-UWNO7KnbZGkMg8G_68_LZl2BWNrdS5dB0Uz-ftDp9iAyiiZ252-k93dU9lwA1n0rFFLIjfqA9Zzo6wSwsAw",
+      "expect": "forged"
+    },
+    {
+      "name": "signature_truncated",
+      "qr": "IGR1.eyJhbXQiOjIwMDAwLCJjaCI6InBvcyIsIml0ZW0iOiJNYXJrZXQgZGFpbHkgdGlja2V0IiwibGdhIjoiRGVtbyBMb2NhbCBHb3Zlcm5tZW50IiwicGFpZCI6IjIwMjYtMTItMTdUMTA6MTU6MDArMDE6MDAiLCJwYXllciI6IuG7jGzDoSBBZMOpYsOheeG7jcyAICYgU29ucyIsInBubyI6IlAwMDAwMDQyIiwicmVmIjoiTEcyNi0wMDAwMDA0Mi03Iiwicm4iOiJSQzI2MDAwMDAwOTEzIiwidHhuIjoiVFhOMDAwMDAwNDIiLCJ2IjoxfQ.z2ro95QmnSqAA8PNTzFNG4v9E86_PsWMVuNW9FRA60UWxgp9T4zf5mP6gAfpGbZJnpNLsuFqMseCb0V9WY",
+      "expect": "forged"
+    },
+    {
+      "name": "wrong_tag",
+      "qr": "IGR2.eyJhbXQiOjIwMDAwLCJjaCI6InBvcyIsIml0ZW0iOiJNYXJrZXQgZGFpbHkgdGlja2V0IiwibGdhIjoiRGVtbyBMb2NhbCBHb3Zlcm5tZW50IiwicGFpZCI6IjIwMjYtMTItMTdUMTA6MTU6MDArMDE6MDAiLCJwYXllciI6IuG7jGzDoSBBZMOpYsOheeG7jcyAICYgU29ucyIsInBubyI6IlAwMDAwMDQyIiwicmVmIjoiTEcyNi0wMDAwMDA0Mi03Iiwicm4iOiJSQzI2MDAwMDAwOTEzIiwidHhuIjoiVFhOMDAwMDAwNDIiLCJ2IjoxfQ.z2ro95QmnSqAA8PNTzFNG4v9E86_PsWMVuNW9FRA60UWxgp9T4zf5mP6gAfpGbZJnpNLsuFqMseCb0V9WYVgCw",
+      "expect": "unreadable"
+    },
+    {
+      "name": "not_ours",
+      "qr": "https://example.com/some-other-qr",
+      "expect": "unreadable"
+    },
+    {
+      "name": "bad_base64",
+      "qr": "IGR1.!!!.???",
+      "expect": "unreadable"
+    }
+  ]
+}
