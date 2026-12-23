@@ -10,6 +10,10 @@ lines (for example market daily tickets and tenement rate) before scaling up.
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design and
 [docs/ROLLOUT.md](docs/ROLLOUT.md) for the pilot plan and the regulatory checks still to do.
 
+**Try it in a browser, no install:** https://harryetukudo.github.io/lga-igr-platform/
+(a [walkthrough](https://harryetukudo.github.io/lga-igr-platform/walkthrough/) is linked from it).
+See [Browser demo](#browser-demo) for what it does and does not show.
+
 ## What's in it
 
 | Module | What it does | Where |
@@ -71,6 +75,48 @@ The tests need a PostgreSQL server. They drop and recreate a database called `ig
 cover the full flow and the controls: tampering with the ledger by direct SQL is refused or
 detected, a webhook replay never pays twice, a forged receipt fails, the same person can never
 approve their own request, and so on.
+
+## Browser demo
+
+A copy of the staff portal that runs entirely in the browser, published on GitHub Pages so a client
+can try it on a phone or laptop with nothing to install. It is a simulation for trying the screens
+and the workflow:
+
+- **What is real:** the portal code (`app/web`, the same files the platform serves) and the starting
+  data, recorded from the real platform with demo data (`scripts/record_browser_demo.py`), including
+  the platform's Ed25519 receipt signatures, which the receipt check page verifies in the browser.
+- **What is simulated:** the server. `demo/web/demo.js` answers the portal's API requests in the
+  browser, following the platform's rules: payer duplicate checks, billing from the recorded rates,
+  an append-only ledger corrected by reversals, two-person approvals, and an audit trail of the
+  visitor's actions. A "Simulate a payment" card lets the visitor play the bank.
+- **What it cannot show:** the protections that live on the server: database triggers refusing
+  edits, signed provider webhooks, hash chains computed by the database, real SMS and USSD.
+  Receipts issued in the browser are marked unsigned. Bank statement upload, late penalties and
+  onboarding a payment provider say "not available in the browser demo".
+- Each visitor's changes stay in their own browser (localStorage) until they press "Reset demo".
+  All sign-ins use the password `demo-password-1`, shown on the sign-in screen.
+
+How it is built and published:
+
+```bash
+scripts/build_browser_demo.sh _site          # portal + demo/web + demo/walkthrough, with demo.js injected
+```
+
+`.github/workflows/pages.yml` runs that on every push to `main` that touches the portal or the demo,
+and deploys `_site` to GitHub Pages. It needs Pages turned on once: repository **Settings > Pages >
+Source: GitHub Actions**.
+
+To refresh the recorded data after changing the platform (then commit `demo/web/data.json`):
+
+```bash
+createdb igr_demo_record
+export IGR_DATABASE_URL=postgresql://postgres@localhost:5432/igr_demo_record
+python manage.py seed-demo
+python scripts/record_browser_demo.py
+```
+
+`demo/test_browser_demo.js` drives the whole story in Chromium (register, bill, pay, waive with two
+people, check receipts, audit, reset); its header says how to run it.
 
 ## Docs
 

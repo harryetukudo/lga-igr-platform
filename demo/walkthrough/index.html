@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IGR platform demo</title>
+<meta name="claude:search" content="A step-by-step demo of a local government revenue platform, recorded on demo data. It follows one trader from registration and billing through a USSD bill check, a signed bank payment, a verifiable receipt, a two-person waiver, finance dashboards and an audit tamper check. Screenshots of the staff portal with short explanations, like a product walkthrough or case study.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e6eef7);--soft:light-dark(#4a5a70,#a9b8ca);--sky:light-dark(#4fb3e8,#123a5c);--sky-ink:light-dark(#0b2238,#e6f3fc);--panel:light-dark(#f2f7fb,#11243a);--line:light-dark(#d8e3ec,#22384f);--hot:#ff7a1a;--ok:light-dark(#137a3a,#5fd38a);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,4.6vw,52px);font-weight:700}
+h2{font-size:clamp(26px,3vw,36px);font-weight:600}
+h3{font-size:19px;font-weight:600;margin-bottom:6px}
+p{margin:0 0 12px;max-width:68ch}
+img{max-width:100%;height:auto;display:block}
+code,pre,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px}
+code{overflow-wrap:anywhere}
+pre{overflow-x:auto;margin:0;white-space:pre-wrap}
+a{color:inherit}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--sky);color:var(--sky-ink)}
+.top .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:center}
+.lede{font-size:18px;margin-top:16px}
+.try{margin-top:22px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.try-btn{display:inline-block;background:var(--sky-ink);color:var(--sky);font-weight:600;padding:11px 18px;border-radius:8px;text-decoration:none}
+.try-btn:hover{opacity:.9}.try span{font-size:14px;opacity:.85;flex:1;min-width:200px}
+
+.note{font-size:14px;opacity:.85;margin-top:14px}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px;margin-top:28px}
+.fig b{display:block;font:700 clamp(26px,3vw,34px)/1.05 Outfit,sans-serif}
+.fig span{font-size:14.5px}
+.fig.hot b{color:light-dark(#10223a,#ffb27a)}
+.frame{background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 18px 40px -18px rgba(6,24,44,.55),0 0 0 1px rgba(6,24,44,.12)}
+.frame .bar{height:26px;background:#e9eef3;display:flex;gap:6px;align-items:center;padding:0 10px}
+.frame .bar i{width:9px;height:9px;border-radius:50%;background:#c3ccd6}
+.frame .bar span{margin-left:10px;font:12.5px Inter,sans-serif;color:#5b6b7c}
+nav.steps{display:flex;gap:8px;overflow-x:auto;padding:14px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+nav.steps a{flex:none;text-decoration:none;font-size:14.5px;padding:10px 14px;border-radius:999px;background:var(--panel);min-height:44px;display:flex;align-items:center}
+nav.steps a:hover,nav.steps a:focus-visible{outline:2px solid var(--hot);outline-offset:1px}
+section.step{border-bottom:1px solid var(--line)}
+.step .wrap{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(20px,4vw,56px);align-items:start}
+.who{display:inline-block;font-size:14px;font-weight:600;padding:4px 10px;border-radius:6px;background:var(--panel);margin-bottom:12px}
+.step h2{margin-bottom:14px}
+.shots{display:grid;gap:22px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.cap{font-size:14px;color:var(--soft);margin-top:8px}
+.ev{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.ev h3{font-size:16px}
+.ev .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:10px 0;border-top:1px solid var(--line);align-items:baseline}
+.ev .row:first-of-type{border-top:0}
+.tag{font-weight:600;font-size:14px;white-space:nowrap}
+.tag.ok{color:var(--ok)}.tag.bad{color:var(--bad)}
+.phones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.phone{background:#1b2633;border-radius:26px;padding:22px 12px 30px;box-shadow:0 16px 30px -18px rgba(0,0,0,.6)}
+.phone .scr{background:#cfe0c8;color:#16220f;border-radius:6px;padding:12px;min-height:200px;font:13.5px/1.45 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.phone .dial{color:#9fb0c2;font:12.5px Inter,sans-serif;text-align:center;margin-top:10px}
+.sms{background:var(--panel);border-radius:16px 16px 16px 4px;padding:12px 14px;max-width:46ch;border:1px solid var(--line)}
+.sms small{display:block;color:var(--soft);margin-bottom:4px}
+.term{background:#0e1a28;color:#e3ecf5;border-radius:10px;padding:16px 18px}
+.term .cmd{color:#8fc7ee}.term .err{color:#ff9a8f}
+.mark{color:var(--hot);font-weight:600}
+footer .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
+footer pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:10px}
+.copy{font:600 14px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.copy:focus-visible{outline:2px solid var(--hot)}
+ul.plain{margin:0;padding-left:18px}ul.plain li{margin-bottom:6px}
+@media(max-width:860px){.top .wrap,.step .wrap,footer .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.pair,.phones{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+</style>
+</head>
+<body>
+
+<header class="band top">
+  <div class="wrap">
+    <div>
+      <h1>One shop's waste bill, from registration to audit, with no cash</h1>
+      <p class="lede">A recorded run of the LGA revenue platform. A new trader is registered and billed, pays part by bank transfer, gets a verifiable receipt, and the rest is waived with two signatures. Every figure on this page came out of the real server.</p>
+      <div class="figs">
+        <div class="fig"><b>₦1,500</b><span>billed for waste collection</span></div>
+        <div class="fig"><b>₦1,000</b><span>paid by transfer, receipt signed</span></div>
+        <div class="fig"><b>₦500</b><span>waived: one officer asks, a supervisor approves</span></div>
+        <div class="fig hot"><b>₦0</b><span>cash handled by staff, ever</span></div>
+      </div>
+      <p class="try"><a class="try-btn" href="../">Try it yourself in your browser</a><span>Sign in as an officer, bill a trader, pay as the bank, then approve as the supervisor. No install.</span></p>
+      <p class="note">Demo data: “Demo Local Government”, fictional traders, made-up rates marked “DEMO ONLY”. Recorded 19 December 2026.</p>
+    </div>
+    <div class="frame"><div class="bar"><i></i><i></i><i></i><span>Bill LG26-00000101-1, settled</span></div><img src="img/09-bill-settled.webp" width="1600" height="925" alt="Bill LG26-00000101-1 in the staff portal: amount ₦1,500, paid ₦1,000, waived ₦500, balance ₦0, with its append-only ledger of charge, payment and waiver, and the receipt's QR code."></div>
+  </div>
+</header>
+
+<nav class="steps" aria-label="Steps">
+  <a href="#register">Register and bill</a><a href="#ussd">Trader checks by USSD</a><a href="#pay">Bank pays</a><a href="#receipt">Receipt check</a><a href="#waiver">Two-person waiver</a><a href="#finance">Finance view</a><a href="#tamper">Tamper test</a><a href="#field">Field phones</a><a href="#run">Run it yourself</a>
+</nav>
+
+<main>
+<section class="band step" id="register"><div class="wrap">
+  <div>
+    <span class="who">Revenue officer</span>
+    <h2>A new trader is on the books in under a minute</h2>
+    <p>The officer registers Amaka Okafor Provisions with a Tax ID and phone number, then adds her shop, CM-SHOP-14, with its GPS position.</p>
+    <p>Billing picks the rate in force today. Waste collection is a flat ₦1,500 a month for shops, so the bill covers 1 to 31 December and is due on 2 January.</p>
+    <p>The reference, <span class="mono">LG26-00000101-1</span>, ends in a check digit, so a mistyped reference at the bank is refused instead of paying the wrong bill.</p>
+  </div>
+  <div class="shots">
+    <div class="shots">
+      <figure style="margin:0"><div class="frame"><img src="img/02-register-payer.webp" width="1600" height="356" alt="Register a payer form filled in: Business, Amaka Okafor Provisions, Tax ID 23456789012, phone 08061234567, Shop 14 Central Market."></div><figcaption class="cap">Register a payer. Possible duplicates by Tax ID, phone or similar name are flagged before saving.</figcaption></figure>
+      <figure style="margin:0"><div class="frame"><img src="img/03-issue-bill.webp" width="1600" height="1075" alt="The payer page with the shop asset listed and the Issue a bill form set to Waste collection for shop CM-SHOP-14."></div><figcaption class="cap">The shop is on her record; the officer bills waste collection against it.</figcaption></figure>
+    </div>
+  </div>
+</div></section>
+
+<section class="band step" id="ussd"><div class="wrap">
+  <div>
+    <span class="who">Trader, on any phone</span>
+    <h2>She can check what she owes without a smartphone</h2>
+    <p>These are the server's real replies to a USSD session, the menu any basic phone can use.</p>
+    <p>Her name is <span class="mark">masked</span> on the screen, because anyone could type her reference in. The reply ends with how to pay.</p>
+  </div>
+  <div class="phones" id="phones"></div>
+</div></section>
+
+<section class="band step" id="pay"><div class="wrap">
+  <div>
+    <span class="who">Her bank's system</span>
+    <h2>A signed bank notice pays the bill, once, and a forgery is refused</h2>
+    <p>She sends ₦1,000 by transfer, quoting the bill reference. Her bank's system notifies the platform with a message signed using a secret only that bank holds.</p>
+    <p>The bank then sends the same notice again, as banks do after a timeout. The platform recognises it and does not pay twice. A copy with the amount changed to ₦9,000 fails the signature check.</p>
+  </div>
+  <div class="shots">
+    <div class="ev">
+      <h3>What the platform answered</h3>
+      <div class="row"><span>Notice: ₦1,000 transfer for LG26-00000101-1</span><span class="tag ok">applied, receipt RC26000000060</span></div>
+      <div class="row"><span>The same notice sent again</span><span class="tag ok">duplicate: nothing paid twice</span></div>
+      <div class="row"><span>Same signature, amount changed to ₦9,000</span><span class="tag bad">refused: signature mismatch</span></div>
+    </div>
+    <div class="sms"><small>SMS to +234 806 123 4567</small>Received NGN 1,000.00 for LG26-00000101-1. Receipt RC26000000060. Verify: …/verify/RC26000000060</div>
+    <figure style="margin:0"><div class="frame"><img src="img/05-bill-part-paid.webp" width="1600" height="1050" alt="The bill now part paid: paid ₦1,000, balance ₦500, ledger showing the charge and the payment, and the receipt with its QR code." loading="lazy"></div><figcaption class="cap">In the portal the bill is now part paid, with the payment in the append-only ledger and the receipt's QR code.</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="band step" id="receipt"><div class="wrap">
+  <div>
+    <span class="who">Anyone: inspector, trader, auditor</span>
+    <h2>Fake receipts don't survive a scan</h2>
+    <p>The receipt's QR code carries a digital signature. The field app checks it offline, and anyone can open the link in the SMS.</p>
+    <p>If the payment is later reversed, the same page reports the receipt as invalid.</p>
+  </div>
+  <figure style="margin:0;max-width:560px"><div class="frame"><img src="img/06-verify-receipt.webp" width="887" height="655" alt="Public verification page reading GENUINE RECEIPT, receipt RC26000000060, payer Amaka Okafor Provisions, waste collection, bill LG26-00000101-1, NGN 1,000.00 paid by bank transfer, with the time in Nigerian time." loading="lazy"></div></figure>
+</div></section>
+
+<section class="band step" id="waiver"><div class="wrap">
+  <div>
+    <span class="who">Officer, then supervisor</span>
+    <h2>No one can forgive a debt alone</h2>
+    <p>The shop was closed for ten days after a market fire, so the officer asks to waive the remaining ₦500 and cites the market association's letter.</p>
+    <p>The officer has no Approve button on their own request. The database refuses it too. Sade Supervisor approves with a note, and the waiver goes into the ledger as its own entry. Nothing is edited or deleted.</p>
+  </div>
+  <div class="shots">
+    <figure style="margin:0"><div class="frame"><img src="img/08-approval-supervisor-view.webp" width="1600" height="515" alt="Approvals page seen by the supervisor: "Waive NGN 500.00 on bill LG26-00000101-1", requested by Olu Officer, with Approve and Reject buttons." loading="lazy"></div><figcaption class="cap">The supervisor's queue. The result is the settled bill at the top of this page.</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="band step" id="finance"><div class="wrap">
+  <div>
+    <span class="who">Finance</span>
+    <h2>Finance sees billed against collected, and money that hasn't reached the bank</h2>
+    <p>The dashboard covers all the demo's activity this month: ₦2.51m billed, 78.3% collected, and ₦25,000 in suspense waiting for someone to allocate it.</p>
+    <p>Reconciliation compares providers' notices with bank statements. Here it flags <span class="mark">₦25,300 reported paid but not yet in the bank</span> and a ₦15,000 cash deposit nobody can identify. Both are worth chasing.</p>
+  </div>
+  <div class="shots">
+    <figure style="margin:0"><div class="frame"><img src="img/10-dashboard.webp" width="1600" height="1104" alt="Dashboard: billed ₦2,511,500, collected ₦1,966,900 (78.3%), payments received ₦1,991,900, outstanding ₦544,100, in suspense ₦25,000, not yet in bank ₦25,300, with a daily payments chart and breakdowns by head, channel and location." loading="lazy"></div></figure>
+    <figure style="margin:0"><div class="frame"><img src="img/11-reconciliation.webp" width="1600" height="948" alt="Reconciliation page listing three payments reported paid but not in the bank, totalling ₦25,300, and one unidentified bank credit of ₦15,000." loading="lazy"></div></figure>
+  </div>
+</div></section>
+
+<section class="band step" id="tamper"><div class="wrap">
+  <div>
+    <span class="who">Someone with database access, then the auditor</span>
+    <h2>Changing the ledger directly is refused, even for the database owner</h2>
+    <p>We tried to rewrite the last ledger entry straight in the database, as its superuser. The database refused.</p>
+    <p>The auditor's tamper check then recomputed the hash chains over every ledger and audit row. Both were intact. Writing down the head hashes each day makes any later rewrite detectable.</p>
+  </div>
+  <div class="shots">
+    <div class="term"><pre><span class="cmd">igr_demo=# UPDATE ledger_entries SET amount_kobo = 1 WHERE id = (SELECT max(id) FROM ledger_entries);</span>
+<span class="err">ERROR:  table ledger_entries is append-only: UPDATE is not allowed (post a reversal instead)</span></pre></div>
+    <figure style="margin:0"><div class="frame"><img src="img/12-audit.webp" width="1600" height="812" alt="Audit page: tamper check shows ledger_entries 162 rows intact and audit_log 169 rows intact with their head hashes, above the latest activity log of logins, the waiver request and approval, the payment and the bill." loading="lazy"></div><figcaption class="cap">Every step of this demo is in the audit log, down to the public receipt check.</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="band step" id="field"><div class="wrap">
+  <div>
+    <span class="who">Admin</span>
+    <h2>Each agent's phone is registered, and a lost one is cut off at once</h2>
+    <p>Agents capture registrations, tickets and receipt checks in the Android app, offline, and it uploads when there is signal.</p>
+    <p>Here the admin registers phones and can deactivate one. A deactivated phone can't upload, and its agent is signed out everywhere.</p>
+    <p class="cap">The Android app itself isn't shown: it builds and its tests pass, but this demo machine can't run an emulator.</p>
+  </div>
+  <figure style="margin:0"><div class="frame"><img src="img/13-field-devices.webp" width="1600" height="581" alt="Field devices page with a Register a phone form and two active phones, DEV-AG1-0001 and DEV-AG2-0001, each with a Deactivate link." loading="lazy"></div></figure>
+</div></section>
+</main>
+
+<footer class="band" id="run"><div class="wrap">
+  <div>
+    <h2>Run it yourself</h2>
+    <p style="margin-top:12px">The quickest way to try it is the <a href="../">browser demo</a>, which needs no install. To run the full platform: you need Python 3.11+ and PostgreSQL 14+. Then open <span class="mono">localhost:8000/portal/</span>. The demo logins are admin, officer, supervisor, agent1, finance and auditor, all with password <span class="mono">demo-password-1</span>. Each role sees different menus.</p>
+    <ul class="plain">
+      <li>Code: github.com/harryetukudo/lga-igr-platform</li>
+      <li>Rates, heads and legal references are placeholders. Confirm them against the client state's own revenue law.</li>
+    </ul>
+  </div>
+  <div>
+    <pre id="cmds">pip install -r requirements-dev.txt
+createdb igr
+export IGR_DATABASE_URL=postgresql://postgres@localhost:5432/igr
+python manage.py seed-demo
+uvicorn app.main:app --port 8000</pre>
+    <button class="copy" id="copy" type="button">Copy commands</button>
+  </div>
+</div></footer>
+
+<script>
+{
+  const screens = [
+    { dial: "Dials the USSD code", text: "Demo Local Government Revenue\n1. Check a bill\n2. Verify a receipt\n3. My unpaid bills\n4. How to pay" },
+    { dial: "Presses 1", text: "Enter bill reference (e.g. LG26-00001234-7):" },
+    { dial: "Types LG26-00000101-1", text: "Waste collection (shops)\nA***a O****r P********s\nDue: NGN 1,500.00\nStatus: unpaid\nPay with ref LG26-00000101-1 via your bank USSD." }
+  ];
+  const box = document.getElementById("phones");
+  for (const s of screens) {
+    const ph = document.createElement("div"); ph.className = "phone";
+    const scr = document.createElement("div"); scr.className = "scr"; scr.textContent = s.text;
+    const d = document.createElement("div"); d.className = "dial"; d.textContent = s.dial;
+    ph.append(scr, d); box.append(ph);
+  }
+  const btn = document.getElementById("copy");
+  btn.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(document.getElementById("cmds").textContent); btn.textContent = "Copied"; }
+    catch { btn.textContent = "Select the text to copy"; }
+    setTimeout(() => { btn.textContent = "Copy commands"; }, 2000);
+  });
+}
+</script>
+</body>
+</html>

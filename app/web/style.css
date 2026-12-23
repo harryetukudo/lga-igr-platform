@@ -38,7 +38,20 @@ main h1 { font-size: 20px; margin: 0 0 1rem; }
 .row { display: flex; gap: .75rem; align-items: end; flex-wrap: wrap; }
 .row > * { flex: 1; min-width: 140px; } .row > button { flex: 0 0 auto; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-@media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } .shell { grid-template-columns: 1fr; } aside { flex-direction: row; flex-wrap: wrap; } }
+@media (max-width: 900px) {
+  .grid2 { grid-template-columns: 1fr; } .shell { grid-template-columns: 1fr; min-height: 0; }
+  /* Phones: a compact top bar; the menu scrolls sideways instead of filling the first screen. */
+  aside { min-width: 0; flex-direction: row; flex-wrap: wrap; align-items: center; gap: .4rem .75rem; padding: .6rem .75rem .4rem; border-right: 0; border-bottom: 1px solid var(--border); }
+  .brand { margin: 0; }
+  .who { margin: 0 0 0 auto; padding: 0; flex-direction: row; align-items: center; gap: .6rem; }
+  nav { order: 3; width: 100%; display: flex; gap: .2rem; overflow-x: auto; scrollbar-width: none; }
+  nav a { white-space: nowrap; padding: .4rem .65rem; }
+  main { padding: 1rem .75rem; }
+  .kpis { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+  .kpis .kpi .value { font-size: 18px; }
+}
+main { min-width: 0; }
+.card, .scroll-x { overflow-x: auto; }   /* wide tables scroll inside their card instead of widening the page */
 table { width: 100%; border-collapse: collapse; }
 th { text-align: left; font-weight: 600; color: var(--ink-2); font-size: 12px; border-bottom: 1px solid var(--border); padding: .4rem .5rem; }
 td { padding: .45rem .5rem; border-bottom: 1px solid var(--grid); vertical-align: top; }

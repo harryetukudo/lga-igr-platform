@@ -3,6 +3,7 @@
 "use strict";
 
 const S = { token: sessionStorage.getItem("igr_token"), user: null, perms: new Set() };
+const DEMO = window.IGR_DEMO;   // set only by the browser demo (demo/web/demo.js); undefined on the real platform
 
 // ------------------------------------------------------------------ helpers
 function h(tag, attrs = {}, ...kids) {
@@ -149,7 +150,7 @@ async function viewDashboard(v) {
 
 async function viewPayers(v, arg) {
   if (arg) return viewPayer(v, arg);
-  const results = h("div");
+  const results = h("div", { class: "scroll-x" });
   const search = async q => { results.replaceChildren(table(
     [{ label: "Payer no", key: "payer_no" }, { label: "Name", key: "name" }, { label: "Type", key: "payer_type" }, { label: "Tax ID", key: "tin" }, { label: "Phone", key: "phone" }],
     await api("/api/v1/payers?q=" + encodeURIComponent(q)), r => go("payers", r.id))); };
@@ -227,10 +228,16 @@ async function viewBills(v, ref) {
     card("Ledger (append-only)", table([{ label: "#", key: "id" }, { label: "When", render: r => r.created_at.slice(0, 16).replace("T", " ") }, { label: "Type", key: "entry_type" },
       { label: "Memo", key: "memo" }, { label: "Amount", num: true, render: r => naira(r.amount_kobo) },
       { label: "", render: r => can("approval.request") && r.entry_type !== "REVERSAL" ? h("button", { class: "link", onclick: ev => { ev.stopPropagation(); requestReversal(r); } }, "Request reversal") : "" }], b.ledger)),
-    card("Receipts", table([{ label: "Receipt", render: r => h("a", { href: "/verify/" + r.receipt_no, target: "_blank" }, r.receipt_no) }, { label: "Amount", num: true, render: r => naira(r.amount_kobo) },
-      { label: "QR", render: r => h("img", { src: `/api/v1/receipts/${r.receipt_no}/qr.png`, width: 72, alt: "QR for " + r.receipt_no }) }], b.receipts)),
+    card("Receipts", table([{ label: "Receipt", render: r => h("a", { href: DEMO ? DEMO.verifyUrl(r.receipt_no) : "/verify/" + r.receipt_no, target: "_blank" }, r.receipt_no) }, { label: "Amount", num: true, render: r => naira(r.amount_kobo) },
+      { label: "QR", render: r => h("img", { src: DEMO ? DEMO.qrSrc(r.receipt_no) : `/api/v1/receipts/${r.receipt_no}/qr.png`, width: 72, alt: "QR for " + r.receipt_no }) }], b.receipts)),
     card("Enforcement actions", table([{ label: "When", render: r => fmtDate(r.created_at) }, { label: "Action", key: "action" }, { label: "Note", key: "note" }], b.enforcement)),
     card("Objections and appeals", table([{ label: "Objection", key: "id" }, { label: "Stage", key: "stage" }, { label: "Status", key: "status" }, { label: "Grounds", key: "grounds" }, { label: "Decision", key: "decision" }], b.objections)));
+  if (DEMO && b.balance_kobo > 0) v.querySelectorAll(":scope > .card")[1].after(card("Simulate a payment (browser demo only)",
+    h("p", { class: "muted" }, "On the platform, banks, USSD, card and POS providers report payments to the server. Here you can play the bank."),
+    form([{ name: "amount", label: "Amount ₦", type: "number", step: "0.01", value: (b.balance_kobo / 100).toFixed(2), required: true },
+      { name: "channel", label: "Paid by", type: "select", options: [["transfer", "Bank transfer"], ["card", "Card"], ["ussd", "USSD"], ["pos", "POS"], ["bank_branch", "Bank branch"]] }], "Pay as the bank",
+      async d => { const r = await api("/api/v1/demo/pay", { body: { bill_ref: b.bill_ref, amount_kobo: toKobo(d.amount), channel: d.channel } });
+        toast(r.receipt_no ? `Paid. Receipt ${r.receipt_no} issued` + (r.unapplied_kobo ? `; ${naira(r.unapplied_kobo)} over the balance went to suspense` : "") : "Paid; the amount went to suspense"); go("bills", b.bill_ref); })));
   if (can("approval.request") && b.balance_kobo > 0) v.append(card("Request a waiver (needs a second person to approve)", form(
     [{ name: "amount", label: "Amount ₦", type: "number", step: "0.01", required: true }, { name: "reason", label: "Reason and evidence", type: "textarea", required: true }], "Submit for approval",
     async d => { await api("/api/v1/approvals", { body: { kind: "waiver", payload: { bill_ref: b.bill_ref, amount_kobo: toKobo(d.amount) }, reason: d.reason } }); toast("Waiver request submitted"); })));
