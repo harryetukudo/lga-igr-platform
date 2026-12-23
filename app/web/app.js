@@ -406,7 +406,8 @@ async function start() {
   try { const me = await api("/api/v1/auth/me"); S.user = me; S.perms = new Set(me.permissions); }
   catch { return showLogin(); }
   document.getElementById("login").classList.add("hidden"); document.getElementById("shell").classList.remove("hidden");
-  document.getElementById("who").textContent = `${S.user.full_name} · ${S.user.role.replace("_", " ")}`;
+  const role = S.user.role.replace("_", " ");
+  document.getElementById("who").replaceChildren(h("strong", {}, S.user.full_name), h("span", {}, role[0].toUpperCase() + role.slice(1)));
   document.getElementById("nav").replaceChildren(...Object.entries(VIEWS).filter(([, x]) => can(x.perm)).map(([k, x]) => h("a", { href: "#" + k, "data-v": k }, x.label)));
   route();
 }
@@ -419,5 +420,11 @@ document.getElementById("login-form").addEventListener("submit", async ev => {
   catch (e) { document.getElementById("login-error").textContent = e.message; }
 });
 document.getElementById("logout").addEventListener("click", logout);
+// The council's own name on the sign-in screen and in the header, from its settings.
+api("/api/v1/public/info").then(i => {
+  if (i.lga_name) document.querySelectorAll("[data-lga]").forEach(el => (el.textContent = i.lga_name));
+  if (i.state_name) document.querySelectorAll("[data-state]").forEach(el => (el.textContent = i.state_name));
+  document.title = `${i.lga_name || "Revenue"} revenue portal${DEMO ? " (demo)" : ""}`;
+}).catch(() => {});
 window.addEventListener("hashchange", () => S.user && route());
 start();

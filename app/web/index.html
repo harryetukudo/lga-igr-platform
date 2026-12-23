@@ -3,15 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>IGR Revenue Portal</title>
+<meta name="theme-color" content="#0E4D35">
+<title>Revenue portal</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div id="login" class="login hidden">
-  <form id="login-form" class="card">
-    <h1>Revenue Portal</h1>
-    <p class="muted" id="lga-name">Local Government Revenue Authority</p>
-    <label>Username <input name="username" autocomplete="username" required></label>
+  <section class="council-panel">
+    <div class="band band-wide" aria-hidden="true"></div>
+    <div class="council-text">
+      <p class="council-state" data-state>Revenue authority</p>
+      <h1 class="council-name" data-lga>Area Council</h1>
+      <p class="council-app">Revenue portal</p>
+      <p class="council-note">Register payers, issue bills and follow every payment to the bank. Staff never handle cash.</p>
+    </div>
+  </section>
+  <form id="login-form" class="login-form">
+    <h2>Sign in</h2>
+    <label>Username <input name="username" autocomplete="username" autocapitalize="none" required></label>
     <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
     <button type="submit">Sign in</button>
     <p class="error" id="login-error"></p>
@@ -19,14 +28,14 @@
 </div>
 <div id="shell" class="shell hidden">
   <aside>
-    <div class="brand">IGR<span>Portal</span></div>
+    <div class="brand"><span class="brand-council" data-lga>Area Council</span><span class="brand-app">Revenue portal</span></div>
     <nav id="nav"></nav>
     <div class="who"><span id="who"></span><button class="link" id="logout">Sign out</button></div>
   </aside>
   <main id="view"></main>
 </div>
 <div id="tooltip" class="tooltip" role="status" hidden></div>
-<div id="toast" class="toast" hidden></div>
+<div id="toast" class="toast" role="status" hidden></div>
 <script src="app.js"></script>
 </body>
 </html>

@@ -5,18 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IGR platform demo</title>
 <meta name="claude:search" content="A step-by-step demo of a local government revenue platform, recorded on demo data. It follows one trader from registration and billing through a USSD bill check, a signed bank payment, a verifiable receipt, a two-person waiver, finance dashboards and an audit tamper check. Screenshots of the staff portal with short explanations, like a product walkthrough or case study.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e6eef7);--soft:light-dark(#4a5a70,#a9b8ca);--sky:light-dark(#4fb3e8,#123a5c);--sky-ink:light-dark(#0b2238,#e6f3fc);--panel:light-dark(#f2f7fb,#11243a);--line:light-dark(#d8e3ec,#22384f);--hot:#ff7a1a;--ok:light-dark(#137a3a,#5fd38a);--bad:light-dark(#b3261e,#ff8a80)}
+@font-face { font-family: "Geologica"; font-style: normal; font-weight: 300 800; font-display: swap;
+  src: url(../fonts/geologica-latin-ext.woff2) format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Geologica"; font-style: normal; font-weight: 300 800; font-display: swap;
+  src: url(../fonts/geologica-latin.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+:root{color-scheme:light dark;--bg:light-dark(#f8faf6,#0f1612);--ink:light-dark(#18231d,#e8eee8);--soft:light-dark(#635d57,#a9b3ab);--sky:light-dark(#0e4d35,#0b2f21);--sky-ink:#f3eedf;--panel:light-dark(#eef3ec,#17211b);--line:light-dark(#dbe1d9,#28362d);--hot:light-dark(#9a6f12,#e3b04b);--gold:#d6a43a;--ok:light-dark(#1a7a4c,#5cc48a);--bad:light-dark(#b23a1e,#f07a5c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:24px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.08;margin:0}
-h1{font-size:clamp(32px,4.6vw,52px);font-weight:700}
-h2{font-size:clamp(26px,3vw,36px);font-weight:600}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Geologica,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Geologica,system-ui,sans-serif;letter-spacing:-.015em;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,4.6vw,52px);font-weight:800}
+h2{font-size:clamp(26px,3vw,36px);font-weight:700}
 h3{font-size:19px;font-weight:600;margin-bottom:6px}
 p{margin:0 0 12px;max-width:68ch}
 img{max-width:100%;height:auto;display:block}
@@ -26,22 +29,23 @@ pre{overflow-x:auto;margin:0;white-space:pre-wrap}
 a{color:inherit}
 .band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
-.top{background:var(--sky);color:var(--sky-ink)}
+.top{background:var(--sky);color:var(--sky-ink);position:relative;padding-bottom:calc(clamp(28px,4vw,64px) + 28px)}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:12px;height:28px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14'%3E%3Cpath d='M0 1h28' stroke='%23d6a43a'/%3E%3Cpath d='M0 10l7-7 7 7 7-7 7 7' fill='none' stroke='%23d6a43a' stroke-width='1.6'/%3E%3Ccircle cx='0' cy='12.7' r='1.1' fill='%23d6a43a'/%3E%3Ccircle cx='14' cy='12.7' r='1.1' fill='%23d6a43a'/%3E%3Ccircle cx='28' cy='12.7' r='1.1' fill='%23d6a43a'/%3E%3C/svg%3E") repeat-x;background-size:56px 28px;opacity:.9}
 .top .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:center}
 .lede{font-size:18px;margin-top:16px}
 .try{margin-top:22px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
-.try-btn{display:inline-block;background:var(--sky-ink);color:var(--sky);font-weight:600;padding:11px 18px;border-radius:8px;text-decoration:none}
+.try-btn{display:inline-block;background:var(--gold);color:#0e4d35;font-weight:600;padding:11px 18px;border-radius:8px;text-decoration:none}
 .try-btn:hover{opacity:.9}.try span{font-size:14px;opacity:.85;flex:1;min-width:200px}
 
 .note{font-size:14px;opacity:.85;margin-top:14px}
 .figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px;margin-top:28px}
-.fig b{display:block;font:700 clamp(26px,3vw,34px)/1.05 Outfit,sans-serif}
+.fig b{display:block;font:800 clamp(26px,3vw,34px)/1.05 Geologica,sans-serif;letter-spacing:-.02em}
 .fig span{font-size:14.5px}
-.fig.hot b{color:light-dark(#10223a,#ffb27a)}
+.fig.hot b{color:var(--gold)}
 .frame{background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 18px 40px -18px rgba(6,24,44,.55),0 0 0 1px rgba(6,24,44,.12)}
 .frame .bar{height:26px;background:#e9eef3;display:flex;gap:6px;align-items:center;padding:0 10px}
 .frame .bar i{width:9px;height:9px;border-radius:50%;background:#c3ccd6}
-.frame .bar span{margin-left:10px;font:12.5px Inter,sans-serif;color:#5b6b7c}
+.frame .bar span{margin-left:10px;font:12.5px Geologica,sans-serif;color:#5b6b7c}
 nav.steps{display:flex;gap:8px;overflow-x:auto;padding:14px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
 nav.steps a{flex:none;text-decoration:none;font-size:14.5px;padding:10px 14px;border-radius:999px;background:var(--panel);min-height:44px;display:flex;align-items:center}
 nav.steps a:hover,nav.steps a:focus-visible{outline:2px solid var(--hot);outline-offset:1px}
@@ -61,7 +65,7 @@ section.step{border-bottom:1px solid var(--line)}
 .phones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 .phone{background:#1b2633;border-radius:26px;padding:22px 12px 30px;box-shadow:0 16px 30px -18px rgba(0,0,0,.6)}
 .phone .scr{background:#cfe0c8;color:#16220f;border-radius:6px;padding:12px;min-height:200px;font:13.5px/1.45 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
-.phone .dial{color:#9fb0c2;font:12.5px Inter,sans-serif;text-align:center;margin-top:10px}
+.phone .dial{color:#9fb0c2;font:12.5px Geologica,sans-serif;text-align:center;margin-top:10px}
 .sms{background:var(--panel);border-radius:16px 16px 16px 4px;padding:12px 14px;max-width:46ch;border:1px solid var(--line)}
 .sms small{display:block;color:var(--soft);margin-bottom:4px}
 .term{background:#0e1a28;color:#e3ecf5;border-radius:10px;padding:16px 18px}
@@ -69,7 +73,7 @@ section.step{border-bottom:1px solid var(--line)}
 .mark{color:var(--hot);font-weight:600}
 footer .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
 footer pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:10px}
-.copy{font:600 14px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.copy{font:600 14px Geologica,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 .copy:focus-visible{outline:2px solid var(--hot)}
 ul.plain{margin:0;padding-left:18px}ul.plain li{margin-bottom:6px}
 @media(max-width:860px){.top .wrap,.step .wrap,footer .wrap{grid-template-columns:minmax(0,1fr)}}
@@ -90,7 +94,7 @@ ul.plain{margin:0;padding-left:18px}ul.plain li{margin-bottom:6px}
         <div class="fig hot"><b>₦0</b><span>cash handled by staff, ever</span></div>
       </div>
       <p class="try"><a class="try-btn" href="../">Try it yourself in your browser</a><span>Sign in as an officer, bill a trader, pay as the bank, then approve as the supervisor. No install.</span></p>
-      <p class="note">Demo data: “Demo Local Government”, fictional traders, made-up rates marked “DEMO ONLY”. Recorded 19 December 2026.</p>
+      <p class="note">Demo data: “Demo Area Council” in the Federal Capital Territory, fictional traders, made-up rates marked “DEMO ONLY”. Recorded 23 December 2026.</p>
     </div>
     <div class="frame"><div class="bar"><i></i><i></i><i></i><span>Bill LG26-00000101-1, settled</span></div><img src="img/09-bill-settled.webp" width="1600" height="925" alt="Bill LG26-00000101-1 in the staff portal: amount ₦1,500, paid ₦1,000, waived ₦500, balance ₦0, with its append-only ledger of charge, payment and waiver, and the receipt's QR code."></div>
   </div>
@@ -111,7 +115,7 @@ ul.plain{margin:0;padding-left:18px}ul.plain li{margin-bottom:6px}
   </div>
   <div class="shots">
     <div class="shots">
-      <figure style="margin:0"><div class="frame"><img src="img/02-register-payer.webp" width="1600" height="356" alt="Register a payer form filled in: Business, Amaka Okafor Provisions, Tax ID 23456789012, phone 08061234567, Shop 14 Central Market."></div><figcaption class="cap">Register a payer. Possible duplicates by Tax ID, phone or similar name are flagged before saving.</figcaption></figure>
+      <figure style="margin:0"><div class="frame"><img src="img/02-register-payer.webp" width="1600" height="1075" alt="Register a payer form filled in: Business, Amaka Okafor Provisions, Tax ID 23456789012, phone 08061234567, Shop 14 Central Market."></div><figcaption class="cap">Register a payer. Possible duplicates by Tax ID, phone or similar name are flagged before saving.</figcaption></figure>
       <figure style="margin:0"><div class="frame"><img src="img/03-issue-bill.webp" width="1600" height="1075" alt="The payer page with the shop asset listed and the Issue a bill form set to Waste collection for shop CM-SHOP-14."></div><figcaption class="cap">The shop is on her record; the officer bills waste collection against it.</figcaption></figure>
     </div>
   </div>
@@ -153,7 +157,7 @@ ul.plain{margin:0;padding-left:18px}ul.plain li{margin-bottom:6px}
     <p>The receipt's QR code carries a digital signature. The field app checks it offline, and anyone can open the link in the SMS.</p>
     <p>If the payment is later reversed, the same page reports the receipt as invalid.</p>
   </div>
-  <figure style="margin:0;max-width:560px"><div class="frame"><img src="img/06-verify-receipt.webp" width="887" height="655" alt="Public verification page reading GENUINE RECEIPT, receipt RC26000000060, payer Amaka Okafor Provisions, waste collection, bill LG26-00000101-1, NGN 1,000.00 paid by bank transfer, with the time in Nigerian time." loading="lazy"></div></figure>
+  <figure style="margin:0;max-width:560px"><div class="frame"><img src="img/06-verify-receipt.webp" width="886" height="655" alt="Public verification page reading GENUINE RECEIPT, receipt RC26000000060, payer Amaka Okafor Provisions, waste collection, bill LG26-00000101-1, NGN 1,000.00 paid by bank transfer, with the time in Nigerian time." loading="lazy"></div></figure>
 </div></section>
 
 <section class="band step" id="waiver"><div class="wrap">
@@ -164,7 +168,7 @@ ul.plain{margin:0;padding-left:18px}ul.plain li{margin-bottom:6px}
     <p>The officer has no Approve button on their own request. The database refuses it too. Sade Supervisor approves with a note, and the waiver goes into the ledger as its own entry. Nothing is edited or deleted.</p>
   </div>
   <div class="shots">
-    <figure style="margin:0"><div class="frame"><img src="img/08-approval-supervisor-view.webp" width="1600" height="515" alt="Approvals page seen by the supervisor: "Waive NGN 500.00 on bill LG26-00000101-1", requested by Olu Officer, with Approve and Reject buttons." loading="lazy"></div><figcaption class="cap">The supervisor's queue. The result is the settled bill at the top of this page.</figcaption></figure>
+    <figure style="margin:0"><div class="frame"><img src="img/08-approval-supervisor-view.webp" width="1600" height="614" alt="Approvals page seen by the supervisor: "Waive NGN 500.00 on bill LG26-00000101-1", requested by Olu Officer, with Approve and Reject buttons." loading="lazy"></div><figcaption class="cap">The supervisor's queue. The result is the settled bill at the top of this page.</figcaption></figure>
   </div>
 </div></section>
 
@@ -176,8 +180,8 @@ ul.plain{margin:0;padding-left:18px}ul.plain li{margin-bottom:6px}
     <p>Reconciliation compares providers' notices with bank statements. Here it flags <span class="mark">₦25,300 reported paid but not yet in the bank</span> and a ₦15,000 cash deposit nobody can identify. Both are worth chasing.</p>
   </div>
   <div class="shots">
-    <figure style="margin:0"><div class="frame"><img src="img/10-dashboard.webp" width="1600" height="1104" alt="Dashboard: billed ₦2,511,500, collected ₦1,966,900 (78.3%), payments received ₦1,991,900, outstanding ₦544,100, in suspense ₦25,000, not yet in bank ₦25,300, with a daily payments chart and breakdowns by head, channel and location." loading="lazy"></div></figure>
-    <figure style="margin:0"><div class="frame"><img src="img/11-reconciliation.webp" width="1600" height="948" alt="Reconciliation page listing three payments reported paid but not in the bank, totalling ₦25,300, and one unidentified bank credit of ₦15,000." loading="lazy"></div></figure>
+    <figure style="margin:0"><div class="frame"><img src="img/10-dashboard.webp" width="1600" height="1285" alt="Dashboard: billed ₦2,511,500, collected ₦1,966,900 (78.3%), payments received ₦1,991,900, outstanding ₦544,100, in suspense ₦25,000, not yet in bank ₦25,300, with a daily payments chart and breakdowns by head, channel and location." loading="lazy"></div></figure>
+    <figure style="margin:0"><div class="frame"><img src="img/11-reconciliation.webp" width="1600" height="1126" alt="Reconciliation page listing three payments reported paid but not in the bank, totalling ₦25,300, and one unidentified bank credit of ₦15,000." loading="lazy"></div></figure>
   </div>
 </div></section>
 
@@ -191,7 +195,7 @@ ul.plain{margin:0;padding-left:18px}ul.plain li{margin-bottom:6px}
   <div class="shots">
     <div class="term"><pre><span class="cmd">igr_demo=# UPDATE ledger_entries SET amount_kobo = 1 WHERE id = (SELECT max(id) FROM ledger_entries);</span>
 <span class="err">ERROR:  table ledger_entries is append-only: UPDATE is not allowed (post a reversal instead)</span></pre></div>
-    <figure style="margin:0"><div class="frame"><img src="img/12-audit.webp" width="1600" height="812" alt="Audit page: tamper check shows ledger_entries 162 rows intact and audit_log 169 rows intact with their head hashes, above the latest activity log of logins, the waiver request and approval, the payment and the bill." loading="lazy"></div><figcaption class="cap">Every step of this demo is in the audit log, down to the public receipt check.</figcaption></figure>
+    <figure style="margin:0"><div class="frame"><img src="img/12-audit.webp" width="1600" height="1075" alt="Audit page: tamper check shows ledger_entries 162 rows intact and audit_log 169 rows intact with their head hashes, above the latest activity log of logins, the waiver request and approval, the payment and the bill." loading="lazy"></div><figcaption class="cap">Every step of this demo is in the audit log, down to the public receipt check.</figcaption></figure>
   </div>
 </div></section>
 
@@ -203,7 +207,7 @@ ul.plain{margin:0;padding-left:18px}ul.plain li{margin-bottom:6px}
     <p>Here the admin registers phones and can deactivate one. A deactivated phone can't upload, and its agent is signed out everywhere.</p>
     <p class="cap">The Android app itself isn't shown: it builds and its tests pass, but this demo machine can't run an emulator.</p>
   </div>
-  <figure style="margin:0"><div class="frame"><img src="img/13-field-devices.webp" width="1600" height="581" alt="Field devices page with a Register a phone form and two active phones, DEV-AG1-0001 and DEV-AG2-0001, each with a Deactivate link." loading="lazy"></div></figure>
+  <figure style="margin:0"><div class="frame"><img src="img/13-field-devices.webp" width="1600" height="699" alt="Field devices page with a Register a phone form and two active phones, DEV-AG1-0001 and DEV-AG2-0001, each with a Deactivate link." loading="lazy"></div></figure>
 </div></section>
 </main>
 
@@ -229,7 +233,7 @@ uvicorn app.main:app --port 8000</pre>
 <script>
 {
   const screens = [
-    { dial: "Dials the USSD code", text: "Demo Local Government Revenue\n1. Check a bill\n2. Verify a receipt\n3. My unpaid bills\n4. How to pay" },
+    { dial: "Dials the USSD code", text: "Demo Area Council Revenue\n1. Check a bill\n2. Verify a receipt\n3. My unpaid bills\n4. How to pay" },
     { dial: "Presses 1", text: "Enter bill reference (e.g. LG26-00001234-7):" },
     { dial: "Types LG26-00000101-1", text: "Waste collection (shops)\nA***a O****r P********s\nDue: NGN 1,500.00\nStatus: unpaid\nPay with ref LG26-00000101-1 via your bank USSD." }
   ];

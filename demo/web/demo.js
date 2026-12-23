@@ -153,6 +153,7 @@
     currentUser = u; audit("auth.login");
     return { token: "demo:" + u.username, user: { id: u.id, username: u.username, full_name: u.full_name, role: u.role, location_id: u.location_id }, permissions: permsFor(u.role) };
   });
+  on("GET", "/public/info", () => ({ lga_name: D.lga_name, state_name: D.state_name }));
   on("POST", "/auth/logout", () => { try { auth(); audit("auth.logout"); } catch { /* already signed out */ } return { ok: true }; });
   on("GET", "/auth/me", () => { const u = auth(); return { id: u.id, username: u.username, full_name: u.full_name, role: u.role, location_id: u.location_id, permissions: permsFor(u.role) }; });
 

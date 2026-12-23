@@ -15,6 +15,13 @@ EDITABLE_SETTINGS = {"lga_name", "state_name", "require_tin_for_billing", "tin_p
                      "unsettled_alert_days"}
 
 
+@router.get("/public/info")
+def public_info(conn=Depends(get_conn)):
+    """Names shown on the sign-in screen and in the portal's header. No sign-in needed."""
+    rows = {r["key"]: r["value"] for r in all_(conn, "SELECT key, value FROM settings WHERE key IN ('lga_name','state_name')")}
+    return {"lga_name": rows.get("lga_name"), "state_name": rows.get("state_name")}
+
+
 class LoginIn(BaseModel):
     username: str
     password: str

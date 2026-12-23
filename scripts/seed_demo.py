@@ -23,13 +23,17 @@ def seed():
         if db.one(conn, "SELECT 1 FROM users WHERE username='officer'"):
             print("demo data already present")
             return
-        lga = db.one(conn, "INSERT INTO locations (name, kind) VALUES ('Demo LGA','lga') RETURNING id")["id"]
+        # A fictional area council in the Federal Capital Territory, with Abuja place names and coordinates.
+        conn.execute("""UPDATE settings SET value = CASE key WHEN 'lga_name' THEN '"Demo Area Council"'::jsonb
+                                                         ELSE '"Federal Capital Territory"'::jsonb END
+                        WHERE key IN ('lga_name', 'state_name')""")
+        lga = db.one(conn, "INSERT INTO locations (name, kind) VALUES ('Demo Area Council','lga') RETURNING id")["id"]
         wards = [db.one(conn, "INSERT INTO locations (name, kind, parent_id) VALUES (%s,'ward',%s) RETURNING id",
-                        (f"Ward {i}", lga))["id"] for i in (1, 2, 3)]
+                        (f"{w} ward", lga))["id"] for w in ("Wuse", "Garki", "Karu")]
         market = db.one(conn, """INSERT INTO locations (name, kind, parent_id, lat, lng)
-                                 VALUES ('Main Market','market',%s,6.4550,3.3940) RETURNING id""", (wards[0],))["id"]
+                                 VALUES ('Main Market, Wuse','market',%s,9.0735,7.4710) RETURNING id""", (wards[0],))["id"]
         park = db.one(conn, """INSERT INTO locations (name, kind, parent_id, lat, lng)
-                               VALUES ('Central Motor Park','motor_park',%s,6.4620,3.4010) RETURNING id""", (wards[1],))["id"]
+                               VALUES ('Motor Park, Karu','motor_park',%s,9.0190,7.5590) RETURNING id""", (wards[2],))["id"]
         users = {}
         for u, name, role, loc in [("system", "System jobs", "auditor", None), ("admin", "Ada Admin", "admin", None),
                                    ("officer", "Olu Officer", "revenue_officer", None),
@@ -75,7 +79,7 @@ def seed():
         bills = []
         today = date.today()
         for i, p in enumerate(payers):
-            lat, lng = 6.45 + rnd.random() * 0.03, 3.38 + rnd.random() * 0.04
+            lat, lng = 9.02 + rnd.random() * 0.06, 7.46 + rnd.random() * 0.06
             if i % 2 == 0:
                 a = create_asset(conn, AssetIn(payer_id=p["id"], asset_type="property", identifier=f"PRP-{1000 + i}",
                                                attributes={"assessed_value_kobo": rnd.randint(5, 60) * 100_000_000},
@@ -84,7 +88,7 @@ def seed():
                                                      period_start=date(today.year, 1, 1), notify=False), officer))
             if i % 3 == 0:
                 s = create_asset(conn, AssetIn(payer_id=p["id"], asset_type="shop", identifier=f"MM-SHOP-{i:03d}",
-                                               location_id=market, lat=6.455, lng=3.394), officer)
+                                               location_id=market, lat=9.0735, lng=7.4710), officer)
                 bills.append(issue_bill(conn, BillIn(payer_id=p["id"], item_code="WASTE", asset_id=s["id"],
                                                      period_start=today.replace(day=1), notify=False), officer))
             if i % 2 == 1:

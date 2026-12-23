@@ -90,6 +90,7 @@ def main():
     data = {
         "recorded_on": date.today().isoformat(),
         "lga_name": settings["lga_name"],
+        "state_name": settings["state_name"],
         "tin_pattern": settings["tin_pattern"],
         "receipt_public_key": receipts.public_key_b64(),
         "logins": logins,

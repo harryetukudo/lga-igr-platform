@@ -40,6 +40,9 @@ def test_login_required_and_roles(client, as_):
     assert client.post("/api/v1/bills", json={}, headers=as_("auditor")).status_code in (403, 422)
     assert client.get("/api/v1/audit", headers=as_("officer")).status_code == 403
     assert client.get("/api/v1/audit", headers=as_("auditor")).status_code == 200
+    # the council's name for the sign-in screen is public; nothing else is
+    info = client.get("/api/v1/public/info").json()
+    assert set(info) == {"lga_name", "state_name"} and info["lga_name"]
 
 
 # ------------------------------------------------------------------ registry
