@@ -1,8 +1,7 @@
 /* Browser demo only: banner and sign-in help (added by demo.js). */
 .demo-bar { display: flex; flex-wrap: wrap; gap: .25rem .5rem; align-items: center; justify-content: center;
-  padding: .45rem 1rem; font-size: 13px; background: #f6e7c1; color: #4a3810; }
+  padding: .45rem 1rem; font-size: 13px; background: #e6f2ea; color: #0e4d35; border-bottom: 1px solid #cfe3d6; }
 .demo-bar a, .demo-bar button.link { color: #0e4d35; font-size: 13px; font-weight: 700; }
-@media (prefers-color-scheme: dark) { .demo-bar { background: #3b3014; color: #f1e3b8; } .demo-bar a, .demo-bar button.link { color: #e7c46e; } }
 .demo-logins { margin-top: 1.4rem; padding-top: 1.1rem; border-top: 1px solid var(--line); font-size: 14px; }
 .demo-logins p { margin: 0 0 .7rem; }
 .demo-login-row { display: flex; align-items: center; gap: .7rem; margin: .4rem 0; }

@@ -507,10 +507,9 @@
     bar.className = "demo-bar";
     const txt = document.createElement("span");
     txt.textContent = "Browser demo with fictional data. Your changes stay in this browser.";
-    const walk = document.createElement("a"); walk.href = "walkthrough/"; walk.textContent = "Walkthrough";
     const reset = document.createElement("button"); reset.className = "link"; reset.textContent = "Reset demo";
     reset.addEventListener("click", () => { if (confirm("Start the demo again from the original data? Everything you did here is cleared.")) window.IGR_DEMO.reset(); });
-    bar.append(txt, " ", walk, " · ", reset);
+    bar.append(txt, " ", reset);
     document.body.prepend(bar);
 
     const form = document.getElementById("login-form");

@@ -1,5 +1,5 @@
-/* Revenue portal. Colours from the Federal Capital Territory: savanna green for the frame, leaf green for
-   actions, harmattan gold as the one accent, laterite for money owed, Aso Rock granite for quiet text.
+/* Revenue portal. Green and white: savanna green for the frame, leaf green for actions, white for the
+   band and the text on green, laterite only for money owed. Always light, whatever the phone's setting.
    Type: Geologica, whose crisp terminals echo the band. The band of chevrons and dots borrows from Gbagyi incised pottery (Ladi Kwali's tradition, Kwali, FCT). */
 
 @font-face { font-family: "Geologica"; font-style: normal; font-weight: 300 800; font-display: swap;
@@ -10,19 +10,14 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 
 :root {
-  --paper: #f4f6f2; --surface: #ffffff; --ink: #18231d; --ink-2: #635d57; --line: #dbe1d9; --grid: #e9ede7; --row: #edf3ea;
-  --frame: #0e4d35; --frame-deep: #0a3a28; --frame-ink: #f3eedf; --frame-ink-2: #b9cbbf; --gold: #d6a43a;
+  --paper: #f5f9f6; --surface: #ffffff; --ink: #18231d; --ink-2: #635d57; --line: #dbe1d9; --grid: #e9ede7; --row: #edf3ea;
+  --frame: #0e4d35; --frame-deep: #0a3a28; --frame-ink: #ffffff; --frame-ink-2: #c4dccd; --frame-soft: #a8e0bf;
   --leaf: #1a7a4c; --accent: #1a7a4c; --on-leaf: #ffffff; --laterite: #b23a1e; --critical: #b23a1e; --good: #1a7a4c; --warning: #b8800f;
   --series-1: #1a7a4c; --axis: #b9c2b8;
-  --band-h: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14'%3E%3Cpath d='M0 1h28' stroke='%23d6a43a'/%3E%3Cpath d='M0 10l7-7 7 7 7-7 7 7' fill='none' stroke='%23d6a43a' stroke-width='1.6'/%3E%3Ccircle cx='0' cy='12.7' r='1.1' fill='%23d6a43a'/%3E%3Ccircle cx='14' cy='12.7' r='1.1' fill='%23d6a43a'/%3E%3Ccircle cx='28' cy='12.7' r='1.1' fill='%23d6a43a'/%3E%3C/svg%3E");
-  --band-v: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='28'%3E%3Cpath d='M13 0v28' stroke='%23d6a43a'/%3E%3Cpath d='M4 0l7 7-7 7 7 7-7 7' fill='none' stroke='%23d6a43a' stroke-width='1.6'/%3E%3Ccircle cy='0' cx='1.3' r='1.1' fill='%23d6a43a'/%3E%3Ccircle cy='14' cx='1.3' r='1.1' fill='%23d6a43a'/%3E%3Ccircle cy='28' cx='1.3' r='1.1' fill='%23d6a43a'/%3E%3C/svg%3E");
+  --band-h: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14'%3E%3Cpath d='M0 1h28' stroke='%23ffffff'/%3E%3Cpath d='M0 10l7-7 7 7 7-7 7 7' fill='none' stroke='%23ffffff' stroke-width='1.6'/%3E%3Ccircle cx='0' cy='12.7' r='1.1' fill='%23ffffff'/%3E%3Ccircle cx='14' cy='12.7' r='1.1' fill='%23ffffff'/%3E%3Ccircle cx='28' cy='12.7' r='1.1' fill='%23ffffff'/%3E%3C/svg%3E");
+  --band-v: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='28'%3E%3Cpath d='M13 0v28' stroke='%23ffffff'/%3E%3Cpath d='M4 0l7 7-7 7 7 7-7 7' fill='none' stroke='%23ffffff' stroke-width='1.6'/%3E%3Ccircle cy='0' cx='1.3' r='1.1' fill='%23ffffff'/%3E%3Ccircle cy='14' cx='1.3' r='1.1' fill='%23ffffff'/%3E%3Ccircle cy='28' cx='1.3' r='1.1' fill='%23ffffff'/%3E%3C/svg%3E");
   font-family: "Geologica", system-ui, sans-serif; font-size: 15px; line-height: 1.45; color: var(--ink);
-  color-scheme: light dark;
-}
-@media (prefers-color-scheme: dark) {
-  :root { --paper: #0f1612; --surface: #17211b; --ink: #e8eee8; --ink-2: #a9b3ab; --line: #28362d; --grid: #202c25; --row: #1d2a22;
-    --frame: #0b2f21; --frame-deep: #082519; --leaf: #4cb57e; --accent: #6cc596; --on-leaf: #0f1612; --laterite: #f07a5c; --critical: #f07a5c;
-    --good: #5cc48a; --warning: #e3b04b; --series-1: #4cb57e; --axis: #3a4a40; }
+  color-scheme: light;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--paper); }
@@ -31,7 +26,8 @@ body { margin: 0; background: var(--paper); }
 .error { color: var(--critical); min-height: 1.2em; }
 .num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
 a { color: var(--accent); text-underline-offset: 2px; }
-:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+:focus-visible { outline: 3px solid color-mix(in srgb, var(--leaf) 55%, transparent); outline-offset: 2px; }
+aside :focus-visible, .council-panel :focus-visible { outline-color: #ffffff; }
 
 button { font: inherit; font-weight: 650; background: var(--leaf); color: var(--on-leaf); border: 0; border-radius: 8px; padding: .5rem 1rem; cursor: pointer; }
 button:hover { filter: brightness(1.08); }
@@ -55,7 +51,7 @@ label input, label select, label textarea { margin-top: .25rem; font-size: 15px;
 .council-text { max-width: 34rem; margin: auto 0; }
 .council-state { margin: 0 0 .6rem; color: var(--frame-ink-2); font-size: 16px; }
 .council-name { margin: 0; font-size: clamp(2.6rem, 6vw, 4.6rem); line-height: .98; font-weight: 800; letter-spacing: -.02em; }
-.council-app { margin: .9rem 0 0; color: var(--gold); font-size: clamp(1.2rem, 2vw, 1.5rem); font-weight: 700; }
+.council-app { margin: .9rem 0 0; color: var(--frame-soft); font-size: clamp(1.2rem, 2vw, 1.5rem); font-weight: 700; }
 .council-note { margin: 1.6rem 0 0; color: var(--frame-ink-2); max-width: 30rem; font-size: 16px; }
 .login-form { align-self: center; justify-self: center; width: min(23rem, 100% - 3rem); padding: 2.5rem 0; }
 .login-form h2 { font-size: 24px; margin: 0 0 1rem; }
@@ -67,13 +63,13 @@ aside { position: relative; background: var(--frame); color: var(--frame-ink); p
 aside::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 14px; background: var(--band-v) repeat-y; opacity: .9; }
 .brand { display: flex; flex-direction: column; margin: 0 .6rem 1.6rem; }
 .brand-council { font-size: 19px; font-weight: 800; line-height: 1.15; letter-spacing: -.01em; }
-.brand-app { color: var(--gold); font-weight: 650; font-size: 14px; margin-top: .2rem; }
+.brand-app { color: var(--frame-soft); font-weight: 650; font-size: 14px; margin-top: .2rem; }
 nav a { display: block; padding: .5rem .7rem; border-radius: 8px; color: var(--frame-ink); text-decoration: none; font-weight: 500; border-left: 3px solid transparent; }
 nav a:hover { background: rgba(255, 255, 255, .07); }
-nav a.active { background: rgba(255, 255, 255, .1); border-left-color: var(--gold); font-weight: 700; border-radius: 0 8px 8px 0; }
+nav a.active { background: rgba(255, 255, 255, .1); border-left-color: #ffffff; font-weight: 700; border-radius: 0 8px 8px 0; }
 .who { margin-top: auto; padding: 1rem .6rem 0; display: flex; flex-direction: column; gap: .5rem; font-size: 13px; }
 #who { display: flex; flex-direction: column; } #who strong { font-size: 14px; } #who span { color: var(--frame-ink-2); }
-.who button.link { color: var(--gold); align-self: flex-start; }
+.who button.link { color: #ffffff; text-decoration: underline; align-self: flex-start; }
 main { padding: 1.75rem 2rem 3rem; max-width: 1240px; min-width: 0; }
 main h1 { font-size: 28px; line-height: 1.15; font-weight: 800; letter-spacing: -.015em; margin: 0 0 1.1rem; }
 main h1 .muted { font-weight: 500; font-size: 20px; }
@@ -109,11 +105,11 @@ tr.click { cursor: pointer; } tr.click:hover td { background: var(--row); }
 
 .chart svg { width: 100%; height: auto; display: block; }
 .chart .tick { fill: var(--ink-2); font-size: 11px; } .chart .gridline { stroke: var(--grid); } .chart .base { stroke: var(--axis); }
-.chart .bar { fill: var(--series-1); } .chart .hit { fill: transparent; } .chart .hit:hover + .bar, .chart .bar.on { fill: var(--gold); }
+.chart .bar { fill: var(--series-1); } .chart .hit { fill: transparent; } .chart .hit:hover + .bar, .chart .bar.on { fill: var(--frame); }
 .chart .lbl { fill: var(--ink); font-size: 12px; }
 .tooltip { position: fixed; pointer-events: none; background: var(--ink); color: var(--paper); border-radius: 6px; padding: .35rem .6rem; font-size: 12.5px; z-index: 10; }
 .toast { position: fixed; bottom: 1rem; right: 1rem; left: auto; background: var(--frame); color: var(--frame-ink); padding: .7rem 1.1rem; border-radius: 10px;
-  max-width: min(30rem, calc(100% - 2rem)); border-left: 4px solid var(--gold); box-shadow: 0 6px 20px rgba(10, 40, 28, .25); z-index: 30; }
+  max-width: min(30rem, calc(100% - 2rem)); border-left: 4px solid var(--frame-soft); box-shadow: 0 6px 20px rgba(10, 40, 28, .25); z-index: 30; }
 .toast.err { background: var(--laterite); color: #fff; border-left-color: #fff; }
 details summary { cursor: pointer; color: var(--accent); font-size: 13px; font-weight: 600; margin-top: .6rem; }
 .pill-tabs { display: flex; gap: .4rem; margin-bottom: .8rem; flex-wrap: wrap; } .pill-tabs button { padding: .35rem .8rem; }
@@ -132,7 +128,7 @@ code, .mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 
   #who span { font-size: 12px; }
   nav { order: 3; width: 100%; display: flex; gap: .2rem; overflow-x: auto; scrollbar-width: none; }
   nav a { white-space: nowrap; padding: .4rem .7rem; border-left: 0; border-bottom: 3px solid transparent; border-radius: 8px 8px 0 0; }
-  nav a.active { border-bottom-color: var(--gold); border-radius: 8px 8px 0 0; }
+  nav a.active { border-bottom-color: #ffffff; border-radius: 8px 8px 0 0; }
   main { padding: 1.2rem .9rem 2.5rem; }
   main h1 { font-size: 24px; }
   .kpis { grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); }
