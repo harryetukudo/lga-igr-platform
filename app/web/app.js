@@ -53,7 +53,7 @@ const fail = e => toast(e.message + (e.detail?.errors ? " — " + e.detail.error
 function table(cols, rows, onclick) {
   const head = h("tr", {}, cols.map(c => h("th", { class: c.num ? "num" : "" }, c.label)));
   const body = rows.map(r => h("tr", { class: onclick ? "click" : "", onclick: onclick ? () => onclick(r) : null },
-    cols.map(c => h("td", { class: c.num ? "num" : "" }, c.render ? c.render(r) : (r[c.key] ?? "—")))));
+    cols.map(c => h("td", { class: c.num ? "num" : "", "data-label": c.label }, c.render ? c.render(r) : (r[c.key] ?? "—")))));
   return rows.length ? h("table", {}, h("thead", {}, head), h("tbody", {}, body)) : h("p", { class: "muted" }, "Nothing to show.");
 }
 function form(fields, submitLabel, onsubmit) {

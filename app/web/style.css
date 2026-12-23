@@ -74,3 +74,19 @@ tr.click { cursor: pointer; } tr.click:hover td { background: var(--row); }
 details summary { cursor: pointer; color: var(--accent); font-size: 12px; margin-top: .5rem; }
 .pill-tabs { display: flex; gap: .4rem; margin-bottom: .75rem; } .pill-tabs button { padding: .3rem .7rem; }
 code, .mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12.5px; }
+
+/* Phones: each table row becomes a card of label / value pairs, so nothing needs swiping sideways. */
+@media (max-width: 700px) {
+  table, tbody, tr, td { display: block; width: 100%; }
+  thead { display: none; }
+  tr { border: 1px solid var(--border); border-radius: 8px; padding: .35rem .75rem; margin-bottom: .6rem; background: var(--surface); }
+  tr.click:active { background: var(--row); } tr.click:hover td { background: none; }
+  td { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; border: 0; padding: .3rem 0;
+       text-align: right; overflow-wrap: anywhere; }
+  td + td { border-top: 1px solid var(--grid); }
+  td::before { content: attr(data-label); flex: 0 0 auto; max-width: 45%; text-align: left; color: var(--ink-2); font-size: 12px; }
+  td[data-label=""] { justify-content: flex-end; } td[data-label=""]::before { display: none; }
+  td.num { white-space: normal; }
+  td code { word-break: break-all; text-align: right; }
+  td:empty { display: none; }
+}
